@@ -1618,3 +1618,107 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   v5.23 — B+ REDESIGN (stage 1: legibility + game cards)
+   Overrides only; nothing above was edited.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── LEGIBILITY PASS ──
+   Dim text was #42506a (2.3:1 on panels — below the 4.5:1 floor).
+   10px Orbitron labels are raised to 11px; opacity fades on text removed. */
+:root { --text-dim: #7383a0; }                 /* 4.7–5.0:1 on panels */
+.g-pri, .g-reset-note, .cc-pity-lbl { opacity: 1; }
+.trow.done { opacity: .55; }
+.trow.done .ttext { text-decoration: line-through; }
+.today-title, .today-rank, .today-game-tag, .dispatch-label, .ugame,
+.g-pri, .g-done-badge, .tsec, .ttag, .today-alerts-hdr, .ev-more > summary,
+.cc-game, .fd-day-label, .fd-section-label, .fd-rank, .fd-game-tag,
+.record-title, .tier-name, .sm-game-tag, .modal-label {
+  font-size: 11px; letter-spacing: 1.5px;
+}
+@media (max-width: 700px) { .nav-tab { font-size: 11px; letter-spacing: 1.5px; } }
+
+/* ── CARDS: calm by default — no idle breathing, no old header textures ── */
+.game-card, .game-card::before, .game-card::after,
+.game-card .g-name, .game-card .g-pct-num { animation: none !important; }
+.game-card .game-top::after { display: none; }
+.game-card { border-color: rgba(var(--g-rgb), 0.30); margin-bottom: 2px; }
+.game-card.done-card { border-color: rgba(74,222,128,0.5); box-shadow: 0 0 0 1px rgba(74,222,128,0.18), 0 0 24px rgba(var(--g-rgb), 0.12); }
+.game-card[data-game="czn"] { --g-rgb: 232,79,170;  background: linear-gradient(160deg, rgba(232,79,170,0.12), #0e1016 50%);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); border-radius: 2px; }
+.game-card[data-game="ww"]  { --g-rgb: 45,232,160;  background: linear-gradient(160deg, rgba(45,232,160,0.11), #0e1016 50%); border-radius: 14px 2px 14px 2px; }
+.game-card[data-game="hsr"] { --g-rgb: 157,127,245; background: radial-gradient(ellipse 70% 90% at 100% 0%, rgba(157,127,245,0.18), transparent 60%), #0e1016; border-radius: 10px; }
+.game-card[data-game="zzz"] { --g-rgb: 74,184,240;  background: linear-gradient(160deg, rgba(74,184,240,0.10), #0e1016 50%); border-radius: 4px;
+  box-shadow: inset 0 0 0 3px #0e1016, inset 0 0 0 4px rgba(74,184,240,0.15); }
+
+.gc-art { position: absolute; top: 0; right: 0; width: 210px; height: 132px; pointer-events: none; z-index: 0; }
+.game-top { position: relative; z-index: 1; padding: 16px 14px 12px 18px; }
+.gc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.gc-title { min-width: 0; }
+.game-card .g-pri { font-family: 'Orbitron', monospace; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 4px; }
+.game-card .g-name { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.game-card .g-name .carr { font-size: 12px; color: var(--text-mid); }
+.game-card .g-patch { font-size: 12px; color: #a3aec4; margin-top: 6px; }
+.gc-chip { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 3px 8px; border-radius: 3px;
+  color: var(--accent); background: rgba(var(--g-rgb), 0.10); border: 1px solid rgba(var(--g-rgb), 0.30); background-color: rgba(14,16,22,0.85); }
+.gc-chip.hot { color: #ff6b6b; background: rgba(255,82,82,0.12); border-color: rgba(255,82,82,0.40); }
+
+.gc-meter { margin-top: 18px; }
+.gc-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a3aec4; }
+.gc-pct { color: var(--accent); font-weight: 700; flex: none; }
+
+/* CZN — one slash per item */
+.m-czn { display: flex; gap: 3px; height: 20px; padding-left: 5px; }
+.m-czn span { flex: 1; transform: skewX(-28deg); border-radius: 1px; border: 1px solid rgba(232,79,170,0.30); box-sizing: border-box; }
+.m-czn span.on { background: #e84faa; border-color: #e84faa; box-shadow: 0 0 6px rgba(232,79,170,0.55); }
+.m-czn span.last { background: #ff8fcf; box-shadow: 0 0 12px #e84faa; }
+/* WW — waveform lights up left to right */
+.m-ww { position: relative; height: 26px; }
+.m-ww svg { position: absolute; inset: 0; width: 100%; height: 26px; }
+.m-ww path { fill: none; stroke: rgba(45,232,160,0.22); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.m-ww svg.on path { stroke: #2de8a0; stroke-width: 2.5; }
+.m-ww i { position: absolute; top: 5px; width: 2px; height: 16px; margin-left: -1px; background: #2de8a0; box-shadow: 0 0 10px #2de8a0; }
+/* HSR — double rail with a station per item */
+.m-hsr { position: relative; height: 20px; }
+.m-hsr .rail { position: absolute; left: 0; right: 0; top: 5px; height: 6px; border-top: 2px solid rgba(157,127,245,0.22); border-bottom: 2px solid rgba(157,127,245,0.22); }
+.m-hsr .rail.on { right: auto; border-color: #9d7ff5; }
+.m-hsr .st { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; }
+.m-hsr .st span { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: #0e1016; border: 2px solid rgba(157,127,245,0.40); }
+.m-hsr .st span.on { background: #9d7ff5; border-color: #9d7ff5; }
+.m-hsr .st span.last { width: 14px; height: 14px; box-shadow: 0 0 10px #9d7ff5; }
+/* ZZZ — scan-line signal bars */
+.m-zzz { display: flex; gap: 4px; align-items: flex-end; height: 26px; }
+.m-zzz span { flex: 1; background-image: repeating-linear-gradient(180deg, rgba(74,184,240,0.22) 0 2px, transparent 2px 4px); }
+.m-zzz span.on { background-image: repeating-linear-gradient(180deg, #4ab8f0 0 2px, transparent 2px 4px); }
+
+/* Next objective */
+.gc-next { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px;
+  margin: 0 14px 0 18px; padding: 12px 0 14px; border-top: 1px solid rgba(var(--g-rgb), 0.18); }
+.gc-next-body { flex: 1; min-width: 0; }
+.gc-next-lbl { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
+.gc-secured { color: var(--ok); }
+.gc-next-text { font-size: 15px; font-weight: 600; color: var(--text-bright); line-height: 1.3; margin-top: 4px; }
+.gc-next-pay { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--warn); margin-top: 3px; }
+.gc-clear { flex: none; height: 44px; padding: 0 16px; border-radius: 4px; background: transparent; cursor: pointer;
+  font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); border: 1.5px solid var(--accent); box-shadow: inset 0 0 12px rgba(var(--g-rgb), 0.15); }
+.gc-clear:active { background: rgba(var(--g-rgb), 0.18); }
+.gc-clear:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
+.gc-done { gap: 10px; font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ok); border-top-color: rgba(74,222,128,0.25); }
+.game-card:not(.collapsed) .gc-next { margin-bottom: 4px; }
+.task-body { position: relative; z-index: 1; }
+.tpay { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--warn); flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .m-ww svg.on, .m-hsr .rail.on { transition: none; } }
+.game-card .g-patch .gc-chip { display: inline; padding: 1px 6px; font-size: 12px; white-space: nowrap; }
+/* Grouped attempts — one row, one diamond per attempt */
+.trow-pips { cursor: default; }
+.trow-pips.done { opacity: 1; }
+.trow-pips.done .ttext { text-decoration: none; color: var(--text-mid); }
+.tpips-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); margin-left: 8px; }
+.tpips { display: flex; gap: 2px; flex-shrink: 0; }
+.tpip { width: 26px; height: 32px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.tpip i { display: block; width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid var(--text-dim); box-sizing: border-box; }
+.tpip.on i { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px rgba(var(--g-rgb), 0.6); }
+.tpip:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 1px; }
