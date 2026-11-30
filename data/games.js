@@ -143,7 +143,7 @@ const GAMES = [
     daily: [
       { t: 'Daily Errands ×4 — Login, Coffee, Scratch Cards, Video Store (60 Polychrome)', tag: 'res', jade: 60 },
       { t: 'Spend Battery Charge in Combat Simulation / Routine Cleanup', tag: 'res', jade: 0 },
-      { t: 'HoYoLAB daily check-in (30 Polychrome)', tag: 'res', jade: 0 },
+      { t: 'HoYoLAB daily check-in (30 Polychrome)', tag: 'res', jade: 30 },
       { t: 'Trust invites — 3 Agents daily (Trust Level progress)', tag: 'prog', jade: 0 },
     ],
 

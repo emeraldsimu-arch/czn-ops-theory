@@ -76,7 +76,8 @@ function boot(isoNow, store = {}, preInit = '') {
     + ' daysUntilCycleEnds, cycleResetLabel, isCycleExpired, checkCycleFreshness, migrateV520, pruneStore,'
     + ' confirmReset, getColPrefs, togCol, cycleIdentity, BACKUP_KEYS, COLK, SK, LTK, buildEvents, cardSummary,'
     + ' recordActivity, getStreak, STRK, PREVWK, dispatchesDone, earnedDispatchIds, checkDispatches, checkDispatch,'
-    + ' checkAllAchievements, cyclesClearedThisWeek, eventTaskInWindow, ACHIEVEMENTS, DISPATCHES };';
+    + ' checkAllAchievements, cyclesClearedThisWeek, eventTaskInWindow, ACHIEVEMENTS, DISPATCHES,'
+    + ' nextObjective, clearNext, cardChip, cardProgress, buildCard };';
   vm.runInContext(src, ctx, { filename: 'nexus-bundle.js' });
   return { T: ctx.__T, ls, els, ctx };
 }
@@ -404,6 +405,44 @@ test('T9 Discord achievement needs six consecutive WW weeks', () => {
   const ti = gap.T.GAMES.find(g => g.id === 'ww').weekly.findIndex(t => /tacet/i.test(t.t));
   gap.T.setv('ww', 'weekly', ti, true); gap.T.updateLT();
   eq(gap.T.getLT().tacetRun.run, 1, 'a missed week restarts the run;');
+});
+
+// ── v5.23 cards ──
+test('C1 next objective: highest-payoff daily first, then list order', () => {
+  const { T } = boot(MON);
+  const czn = T.GAMES.find(g => g.id === 'czn');
+  eq(T.nextObjective(czn).idx, czn.daily.findIndex(t => t.jade > 0), 'paid daily first;');
+  T.clearNext('czn');
+  eq(T.getv(null, 'czn', 'daily', czn.daily.findIndex(t => t.jade > 0)), true, 'Clear ticks it;');
+  eq(T.nextObjective(czn).idx, 1, 'then list order;');
+  eq(T.getStreak(), 1, 'Clear is activity;');
+});
+test('C2 after the dailies, Clear points at the most urgent open cycle', () => {
+  const { T } = boot(MON);
+  const zzz = T.GAMES.find(g => g.id === 'zzz');
+  zzz.daily.forEach((_, i) => T.setv('zzz', 'daily', i, true));
+  T.CONFIG.cycles.zzz_deadly.ends = '2026-12-02';
+  const nx = T.nextObjective(zzz);
+  eq([nx.kind, nx.key, nx.dailiesDone], ['cycle', 'zzz_deadly', true]);
+  T.clearNext('zzz');
+  eq(T.getCy('zzz_deadly'), true);
+  eq(T.getLT().totalCycleClears, 1, 'counted once via recordCycleClear;');
+});
+test('C3 grouped Spiral Tower diamonds keep their own weekly indices', () => {
+  const { T } = boot(MON);
+  const html = T.buildCard(T.GAMES.find(g => g.id === 'czn'), {});
+  eq((html.match(/class="tpip(?: on)?"/g) || []).length, 5, 'five diamonds;');
+  eq((html.match(/Spiral Tower of Screams — attempt/g) || []).length, 0, 'no separate rows;');
+  [0, 1, 2, 3, 4].forEach(i => eq(html.includes(`togT('czn','weekly',${i},this,event)`), true, 'index ' + i));
+});
+test('C4 chip: a patch ending sooner beats a later cycle', () => {
+  const { T } = boot(MON);
+  const zzz = T.GAMES.find(g => g.id === 'zzz');
+  T.CONFIG.patches.find(p => p.game === 'zzz').ends = '2026-12-01';
+  T.CONFIG.cycles.zzz_deadly.ends = '2026-12-03';
+  eq(T.cardChip(zzz).text, 'Ends tomorrow');
+  T.CONFIG.cycles.zzz_deadly.ends = '2026-11-30';
+  eq(T.cardChip(zzz).text, 'Assault today');
 });
 
 // ── Boot smoke: the full init path runs against the live config ──

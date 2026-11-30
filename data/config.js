@@ -1,4 +1,4 @@
-// NEXUS v5.22 — CONFIG
+// NEXUS v5.23 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
 // Last verified: 2026-11-30
 // Next review: 2026-12-01 (ZZZ 3.3 ends — 3.4 "The Finality of the Day"
@@ -68,6 +68,9 @@
 //   new window runs to the Nov 27 reset. NEXT RESET convention. DERIVED
 //   from the fixed 14-day cadence (Sep 4 / 18 / Oct 2 / 16 / 30 / Nov 13).
 //   Everything else confirmed unchanged from the 2026-11-12 pass.
+//
+// v5.23 code release (B+ redesign stage 1 — cards + legibility):
+//   CONFIG.version 5.22 -> 5.23. No date or event changed.
 //
 // v5.22 code release (Tracking integrity, audit T1–T7): CONFIG.version
 //   5.21 -> 5.22. No date or event changed for the release. Note for event
@@ -171,7 +174,7 @@
 // ═══════════════════════════════════════════════════════════
 
 const CONFIG = {
-  version: '5.22',
+  version: '5.23',
   lastVerified: '2026-11-30',
 
   resetTimes: {
