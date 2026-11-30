@@ -3,8 +3,8 @@
 A personal operations dashboard and mission tracker for four priority gacha games. Built as a vanilla-JS Progressive Web App — no frameworks, no build step, no bundler. Install to your home screen for a full-screen native app experience.
 
 **Live:** `https://emeraldsimu-arch.github.io/czn-ops-theory/`
-**Version:** v5.21
-**Last updated:** July 2026
+**Version:** v5.22
+**Last updated:** November 2026
 
 Single user ("the Operator"), single deployment. Not accepting contributions.
 
