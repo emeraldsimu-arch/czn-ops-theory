@@ -530,7 +530,11 @@ test('A2 The Clock Lost: activity in the last 2h of a live streak', () => {
 });
 test('A3 Every Patch Closed Clean: run grows only when a patch closes fully claimed', () => {
   const { T } = boot(MON); ledgerEv(T);
-  const lt0 = T.getLT(); delete lt0._ledgerSeen; T.saveLT(lt0);   // drop the live config's registrations
+  // Pin the patch rows this test rolls, so it does not depend on the live
+  // config (which rolls ZZZ 3.3 -> 3.4 itself on patch day).
+  Object.assign(T.CONFIG.patches.find(p => p.game === 'zzz'), { version: '3.3', ends: '2026-12-01' });
+  Object.assign(T.CONFIG.patches.find(p => p.game === 'hsr'), { version: '4.7', ends: '2026-12-22' });
+  const lt0 = T.getLT(); delete lt0._ledgerSeen; delete lt0._patchSeen; T.saveLT(lt0);   // drop the live config's registrations
   T.updateLT();
   T.toggleClaim('L1');
   const z = T.CONFIG.patches.find(p => p.game === 'zzz');
