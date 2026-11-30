@@ -77,7 +77,7 @@ function boot(isoNow, store = {}, preInit = '') {
     + ' confirmReset, getColPrefs, togCol, cycleIdentity, BACKUP_KEYS, COLK, SK, LTK, buildEvents, cardSummary,'
     + ' recordActivity, getStreak, STRK, PREVWK, dispatchesDone, earnedDispatchIds, checkDispatches, checkDispatch,'
     + ' checkAllAchievements, cyclesClearedThisWeek, eventTaskInWindow, ACHIEVEMENTS, DISPATCHES,'
-    + ' nextObjective, clearNext, cardChip, cardProgress, buildCard };';
+    + ' nextObjective, clearNext, cardChip, cardProgress, buildCard, nextUnlock, horizonItems, streakStatus };';
   vm.runInContext(src, ctx, { filename: 'nexus-bundle.js' });
   return { T: ctx.__T, ls, els, ctx };
 }
@@ -443,6 +443,30 @@ test('C4 chip: a patch ending sooner beats a later cycle', () => {
   eq(T.cardChip(zzz).text, 'Ends tomorrow');
   T.CONFIG.cycles.zzz_deadly.ends = '2026-11-30';
   eq(T.cardChip(zzz).text, 'Assault today');
+});
+
+// ── v5.24 top of the tracker ──
+test('H1 next unlock picks the locked achievement closest to done', () => {
+  const { T } = boot(MON);
+  const lt = T.getLT(); lt.totalCycleClears = 20; lt.currentStreak = 1; T.saveLT(lt);
+  const nu = T.nextUnlock(T.getLT());
+  eq([nu.a.id, nu.cur, nu.target], ['v_cycles25', 20, 25]);
+  lt.unlockedAch = { v_cycles25: 'vanguard' }; T.saveLT(lt);
+  eq(T.nextUnlock(T.getLT()).a.id !== 'v_cycles25', true, 'unlocked ones drop out;');
+});
+test('H2 horizon lists patches, open cycles and events by day; cleared cycles flagged', () => {
+  const { T } = boot(MON);
+  T.CONFIG.cycles.zzz_deadly.ends = '2026-12-03';
+  T.setCy('zzz_deadly', true);
+  const it = T.horizonItems().find(x => x.name === 'Deadly Assault');
+  eq([it.d, it.done], [3, true]);
+  eq(T.horizonItems().some(x => x.kind === 'patch' && x.g === 'zzz'), true);
+});
+test('H3 streak status: secured after a completion today, warns otherwise', () => {
+  const a = boot(MON); a.T.togT('hsr', 'daily', 0, el(), ev0);
+  eq(a.T.streakStatus().cls, 'ok');
+  const b = boot(TUE, carry(a.ls));
+  eq(b.T.streakStatus().cls === 'warn' || b.T.streakStatus().cls === 'risk', true);
 });
 
 // ── Boot smoke: the full init path runs against the live config ──
