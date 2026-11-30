@@ -1858,3 +1858,71 @@ body::after {
 .cc-out-v em { font-style: normal; display: block; font-size: 11px; }
 .cc-out-v em.ok { color: var(--ok); } .cc-out-v em.no { color: var(--warn); }
 @media (max-width: 700px) { .nav-tab { padding-left: 2px; padding-right: 2px; letter-spacing: 1px; } }
+
+/* ═══ v5.26 — B+ stage 4: reward moments + drawn tier badges ═══ */
+/* Tier badges (replace emoji). Same hexagon family as the Dispatch shelf. */
+.tbadge { display: block; flex: none; overflow: visible; }
+.tbadge.on { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tc) 55%, transparent)); }
+.ach-icon { font-size: 0; margin-top: 1px; }
+.t-icon { font-size: 0; }
+
+/* +currency banked chip (card meta row, 2.6s) */
+.gc-banked { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); padding: 5px 9px; border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  animation: gcBanked .3s ease-out; }
+@keyframes gcBanked { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* Front secured: the card glows in its own accent, green confirmation line */
+.game-card.done-card { border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 0 1px rgba(74,222,128,0.25), 0 0 30px color-mix(in srgb, var(--accent) 18%, transparent); }
+.gc-done-body { flex: 1; min-width: 0; }
+.gc-done-t { font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ok); }
+.gc-done-s { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #a3aec4; margin-top: 3px; }
+
+/* Streak at risk (final 2h before local midnight) */
+#streakRisk:empty { display: none; }
+.sr-card { margin: 0 0 12px; padding: 14px; border-radius: 8px; background: rgba(255,82,82,0.07); border: 1px solid rgba(255,82,82,0.45); }
+.sr-t { font-size: 15px; font-weight: 700; color: var(--text-bright); }
+.sr-s { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a3aec4; margin-top: 5px; line-height: 1.45; }
+.sr-btn { margin-top: 12px; min-height: 44px; width: 100%; padding: 8px 10px; line-height: 1.35; border-radius: 4px; cursor: pointer;
+  border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); color: var(--c);
+  font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  }
+.sr-btn:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
+
+/* Dispatch earned — slides down from the top, 4s */
+.moment-top { position: fixed; top: 0; left: 0; right: 0; z-index: 9998; padding: calc(10px + env(safe-area-inset-top)) 12px 0;
+  display: flex; justify-content: center; pointer-events: none; transform: translateY(-120%); transition: transform .35s ease; }
+.moment-top.show { transform: translateY(0); }
+.mt-banner { width: 100%; max-width: 420px; display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 8px; pointer-events: auto;
+  background: linear-gradient(100deg, rgba(255,179,71,0.20), rgba(255,179,71,0) 70%), #0e1016; border: 1px solid rgba(255,179,71,0.55);
+  box-shadow: 0 8px 30px rgba(255,159,28,0.18); }
+.mt-hex { width: 40px; height: 46px; flex: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: #ffb347; display: flex; align-items: center; justify-content: center; }
+.mt-body { flex: 1; min-width: 0; }
+.mt-lbl { font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: #ffb347; }
+.mt-name { font-size: 16px; font-weight: 700; color: var(--text-bright); margin-top: 4px; }
+.mt-cond { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a3aec4; margin-top: 3px; line-height: 1.4; }
+
+/* Permanent unlock — full screen, tap to dismiss */
+.unlock-moment { position: fixed; inset: 0; z-index: 9997; display: none; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(5,6,9,0.86); --tc: var(--operative); }
+.unlock-moment.show { display: flex; animation: umIn .3s ease-out; }
+.unlock-moment.signal { --tc: var(--signal); } .unlock-moment.operative { --tc: var(--operative); }
+.unlock-moment.vanguard { --tc: var(--vanguard); } .unlock-moment.phantom { --tc: var(--phantom); }
+.um-card { width: 100%; max-width: 360px; padding: 26px 20px 20px; border-radius: 8px; text-align: center;
+  background: radial-gradient(ellipse 80% 70% at 50% 0%, color-mix(in srgb, var(--tc) 22%, transparent), #0e1016 70%);
+  border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); }
+.um-badge { display: flex; justify-content: center; }
+.um-badge .tbadge.on { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--tc) 60%, transparent)); }
+.um-tier { font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tc); margin-top: 14px; }
+.um-name { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 17px; color: var(--text-bright); margin-top: 8px; letter-spacing: .5px; line-height: 1.3; }
+.um-flavor { font-size: 14px; color: #a3aec4; margin-top: 8px; line-height: 1.45; font-style: italic; }
+.um-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8b97ad; margin-top: 12px; line-height: 1.45; }
+.um-btn { margin-top: 18px; height: 44px; width: 100%; border-radius: 4px; cursor: pointer; background: transparent;
+  border: 1.5px solid var(--tc); color: var(--tc); font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+.um-btn:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
+@keyframes umIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .moment-top { transition: none; } .unlock-moment.show, .gc-banked { animation: none; }
+}

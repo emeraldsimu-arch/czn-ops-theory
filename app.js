@@ -1,7 +1,21 @@
 // ═══════════════════════════════════════════════════════════//
-// NEXUS v5.25 — APP.JS
+// NEXUS v5.26 — APP.JS
 // All application logic and state management. localStorage only.
 // GitHub: emeraldsimu-arch/czn-ops-theory
+// Changes from v5.25 — B+ redesign, stage 4 (reward moments + badges):
+//   - +currency banked chip in the card meta row for 2.6s after Clear, a
+//     paid checklist tick or a cycle clear (flashBanked / _chip, UI only).
+//   - Dispatch earned: top banner, 4s, queued, "n of 10" (nextTopMoment).
+//   - Front secured: done card glows in its accent; line shows the week's
+//     banked currency across day keys (weekCurrency, derived).
+//   - Streak at risk (<2h to local midnight, streak live, nothing today):
+//     alert card with a one-tap hold on the quickest open daily
+//     (streakRisk / fastestDaily / holdStreak — recordActivity stays owner).
+//   - OPERATIVE / VANGUARD / PHANTOM unlocks: full-screen moment, queued,
+//     tap or Escape to dismiss (queueUnlock). SIGNAL stays a toast.
+//   - Achievement emoji -> drawn hexagon tier badges (achBadge).
+//   - No new tracked fields: every moment is fired by the existing owner of
+//     the fact it shows (HANDOFF §8).
 // Changes from v5.24 — B+ redesign, stage 3 (Ledger + achievements):
 //   - LEDGER TAB (buildLedger): missable currency by closing date — ledger
 //     events from config (currency.pulls / currency.amount / claim:true)
@@ -1019,6 +1033,16 @@ function buildOpsPanel() {
       <div class="op-streak-status ${ss.cls}">${ss.text}</div>
       ${nuHTML}
     </div>`;
+  // v5.26: streak at risk (final 2h before local midnight) — one-tap hold.
+  const sr = document.getElementById('streakRisk');
+  if (sr) {
+    const r = streakRisk();
+    sr.innerHTML = r ? `<div class="sr-card" role="alert">
+        <div class="sr-t">${r.count}-day streak breaks in ${r.left}</div>
+        <div class="sr-s">One daily from any game holds it.${r.fastest ? ` Fastest: ${r.fastest.short} ${r.fastest.text.toLowerCase()}.` : ' Clear anything to hold it.'}</div>
+        ${r.fastest ? `<button type="button" class="sr-btn" style="--c:var(--${r.fastest.gid})" onclick="holdStreak()">Clear ${r.fastest.short} · ${r.fastest.text}</button>` : ''}
+      </div>` : '';
+  }
   // Still on the table: currency from today's unticked paid dailies.
   const tbl = document.getElementById('tableStakes');
   if (tbl) {
@@ -1321,6 +1345,14 @@ function meterHTML(g, done, total) {
   return `<div class="m-zzz">${Array.from({ length: total }, (_, i) => `<span class="${i < done ? 'on' : ''}" style="height:${10 + Math.round(i * 16 / Math.max(1, total - 1))}px"></span>`).join('')}</div>`;
 }
 
+// v5.26: the "Front secured" state — the whole card is done for its week.
+function frontSecuredHTML(g, all) {
+  const cur = weekCurrency(g.id, all);
+  const per = CONFIG.pulls?.[g.id]?.perPull || 160;
+  const sub = cur ? `+${cur} ${currencyShort(g.id)} banked this week ≈ ${fmtPulls(cur / per)} ${cur / per === 1 ? 'pull' : 'pulls'}` : 'Every task and clear done for this week';
+  return `<div class="gc-next gc-done"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l6.5 3v4.5c0 3.8-2.7 6.4-6.5 7.5-3.8-1.1-6.5-3.7-6.5-7.5V4.5z" fill="rgba(74,222,128,0.15)" stroke="#4ade80" stroke-width="1.4"/><path d="M6 9l2.2 2.2L12.5 7" fill="none" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round"/></svg>`
+    + `<div class="gc-done-body"><div class="gc-done-t">Front secured</div><div class="gc-done-s">${sub}</div></div></div>`;
+}
 function buildCard(g, s) {
   const a   = `var(${g.accent})`, d = `var(${g.dim})`;
   const all = ld();
@@ -1408,7 +1440,8 @@ function buildCard(g, s) {
         </div>
         <button type="button" class="gc-clear" onclick="clearNext('${g.id}')" aria-label="Clear: ${nx.text}">Clear</button>
       </div>`
-    : `<div class="gc-next gc-done"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l6.5 3v4.5c0 3.8-2.7 6.4-6.5 7.5-3.8-1.1-6.5-3.7-6.5-7.5V4.5z" fill="rgba(74,222,128,0.15)" stroke="#4ade80" stroke-width="1.4"/><path d="M6 9l2.2 2.2L12.5 7" fill="none" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round"/></svg><span>Front secured</span></div>`;
+    : frontSecuredHTML(g, all);
+  const chipNow = _chip && _chip.gid === g.id && Date.now() < _chip.until ? _chip : null;
 
   return `<div class="game-card${collapsed?' collapsed':''}${isComplete?' done-card':''}" data-game="${g.id}" id="card-${g.id}" style="--accent:${a};--accent-dim:${d}">
     ${CARD_ART[g.id] || ''}
@@ -1421,7 +1454,7 @@ function buildCard(g, s) {
         </div>
       </div>
       <div class="gc-meter" aria-hidden="true">${meterHTML(g, pr.done, pr.total)}</div>
-      <div class="gc-meta"><span>Daily ${dd}/${g.daily.length} · Weekly ${wd}/${g.weekly.length} · Clears ${cd}/${g.endgameModes.length}</span><span class="gc-pct">${pr.pct}%</span></div>
+      <div class="gc-meta">${chipNow ? `<span class="gc-banked" role="status">${chipText(chipNow)}</span>` : `<span>Daily ${dd}/${g.daily.length} · Weekly ${wd}/${g.weekly.length} · Clears ${cd}/${g.endgameModes.length}</span>`}<span class="gc-pct">${pr.pct}%</span></div>
     </div>
     ${nextHTML}
     ${staleHTML}
@@ -1461,6 +1494,8 @@ function clearNext(gid) {
   setv(gid, nx.kind, nx.idx, true);
   recordActivity();
   afterChange(gid);
+  const t = g[nx.kind === 'daily' ? 'daily' : 'weekly'][nx.idx];
+  flashBanked(gid, nx.text, t?.jade || 0);   // v5.26
 }
 
 // ── INTERACTIONS ──
@@ -1470,6 +1505,9 @@ function togT(gid, type, idx, el, ev) {
   setv(gid, type, idx, !cur);
   if (!cur) recordActivity();   // v5.22 (T1): only completions count
   afterChange(gid);             // v5.23: re-render the card
+  // v5.26: a paid task ticked from the checklist banks a chip too.
+  const t = !cur && GAMES.find(x => x.id === gid)?.[type]?.[idx];
+  if (t?.jade) flashBanked(gid, t.t.split(' — ')[0], t.jade);
 }
 
 // ── CYCLE CLEAR RECORDER ──
@@ -1504,6 +1542,10 @@ function togCy(k, el) {
   if (nowCleared) { recordCycleClear(k); recordActivity(); }
   const gid = cycleGame(k);
   if (gid) afterChange(gid);
+  if (gid && nowCleared) {   // v5.26
+    const m = GAMES.find(x => x.id === gid)?.endgameModes.find(x => x.cycleKey === k);
+    flashBanked(gid, (m?.name || k).split(' (')[0]);
+  }
 }
 
 // v5.20 (F8): collapse prefs live in their own key, not the week bucket
@@ -2330,8 +2372,7 @@ function evaluateAchievements(tierFilter) {
     try {
       if (a.check(s2, lt2)) {
         lt2.unlockedAch[a.id] = a.tier; changed = true;
-        showAchToast(a);
-        if (a.tier === 'phantom') triggerPhantomFlash();
+        showAchToast(a);   // v5.26: OPERATIVE+ -> full-screen moment
       }
     } catch {}
   });
@@ -2371,7 +2412,7 @@ function checkDispatches() {
   DISPATCHES.forEach(d => {
     if (!ud.ids[d.id] && checkDispatch(d, s2, lt2)) {
       ud.ids[d.id] = true; changed = true;
-      showDispatchToast(d);
+      showDispatchToast(d, Object.keys(ud.ids).length);
       lt2.totalDispatchesEarned = (lt2.totalDispatchesEarned||0) + 1;
     }
   });
@@ -2382,34 +2423,175 @@ function checkDispatches() {
   updateDispatchBar();
 }
 
-// ── TOASTS ──
-function showAchToast(ach) {
-  const wrap = document.getElementById('toastWrap');
-  const el   = document.createElement('div');
-  el.className = `toast ${ach.tier}`;
-  const isPh = ach.tier === 'phantom';
-  el.innerHTML = `<div class="t-icon">${ach.icon}</div>
-    <div><div class="t-tier">✦ ${ach.tier.toUpperCase()} UNLOCKED</div>
-    <div class="t-name">${ach.name}</div>
-    <div class="t-flavor">${ach.flavor.slice(0,90)}${ach.flavor.length>90?'…':''}</div></div>
-    ${isPh ? `<div class="t-dismiss" onclick="this.closest('.toast').remove()">✕</div>` : ''}`;
-  wrap.appendChild(el);
-  requestAnimationFrame(() => el.classList.add('show'));
-  if (!isPh) setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 4500);
+// ── TOASTS + REWARD MOMENTS (v5.26 — B+ stage 4) ──
+// Every moment here is DISPLAY ONLY. Each one is fired by the existing owner
+// of the fact it celebrates, at the moment that owner flips it:
+//   - Dispatch-earned banner  <- checkDispatches() (week latch flips once)
+//   - Permanent unlock        <- evaluateAchievements() (unlockedAch flips once)
+//   - +currency banked chip   <- clearNext() / togT() / togCy() (a tap)
+//   - Front secured / streak at risk <- derived on render, never stored
+// No moment writes state, so a reload, a re-render or a second Clear cannot
+// make one fire twice (HANDOFF §8 — v5.26 adds no tracked fields).
+const MOMENTS = { topQ: [], topBusy: false, fullQ: [], fullOpen: false, fired: [] };
+const FULLSCREEN_TIERS = ['operative', 'vanguard', 'phantom'];   // SIGNAL stays a toast
+const TIER_COLOR = { signal: 'var(--signal)', operative: 'var(--operative)', vanguard: 'var(--vanguard)', phantom: 'var(--phantom)' };
+function noteMoment(kind, id) { MOMENTS.fired.push(kind + ':' + id); if (MOMENTS.fired.length > 20) MOMENTS.fired.shift(); }
+
+// Drawn tier badge (replaces the emoji icons). One hexagon family with the
+// Dispatch shelf: SIGNAL one chevron, OPERATIVE two, VANGUARD three,
+// PHANTOM a four-point star. Locked = outline in the tier colour.
+const BADGE_GLYPH = {
+  signal:    'M8 17l4-4 4 4',
+  operative: 'M8 14.5l4-4 4 4M8 19l4-4 4 4',
+  vanguard:  'M8 12l4-4 4 4M8 16.5l4-4 4 4M8 21l4-4 4 4',
+  phantom:   'M12 6.5l1.6 5.3 5.4 2.2-5.4 2.2L12 21.5l-1.6-5.3L5 14l5.4-2.2z',
+};
+function achBadge(tier, unlocked, size) {
+  const w = size || 24, h = Math.round(w * 28 / 24);
+  const c = TIER_COLOR[tier] || 'var(--text-mid)';
+  const hex = 'M12 1 23 7.5v13L12 27 1 20.5v-13z';
+  const g = BADGE_GLYPH[tier] || BADGE_GLYPH.signal;
+  const glyph = tier === 'phantom'
+    ? `<path d="${g}" style="fill:${unlocked ? '#07080b' : c}"/>`
+    : `<path d="${g}" fill="none" style="stroke:${unlocked ? '#07080b' : c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg class="tbadge${unlocked ? ' on' : ''}" width="${w}" height="${h}" viewBox="0 0 24 28" aria-hidden="true" style="--tc:${c}">`
+    + `<path d="${hex}" style="fill:${unlocked ? c : 'transparent'};stroke:${c}" stroke-width="1.4"${unlocked ? '' : ' stroke-opacity="0.55"'}/>${glyph}</svg>`;
 }
 
-function showDispatchToast(d) {
+function showAchToast(ach) {
+  if (FULLSCREEN_TIERS.includes(ach.tier)) { queueUnlock(ach); return; }
+  noteMoment('toast', ach.id);
   const wrap = document.getElementById('toastWrap');
+  if (!wrap) return;
   const el   = document.createElement('div');
-  el.className = 'toast dispatch';
-  el.innerHTML = `<div class="t-icon">📋</div><div><div class="t-tier">✦ DISPATCH EARNED</div><div class="t-name">${d.name}</div><div class="t-flavor">${d.condition}</div></div>`;
+  el.className = `toast ${ach.tier}`;
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="t-icon">${achBadge(ach.tier, true, 26)}</div>
+    <div><div class="t-tier">${ach.tier.toUpperCase()} unlocked</div>
+    <div class="t-name">${ach.name}</div>
+    <div class="t-flavor">${ach.flavor.slice(0,90)}${ach.flavor.length>90?'…':''}</div></div>`;
   wrap.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
-  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 3000);
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 4500);
+}
+
+// Dispatch earned: slides down from the top for 4s. Several at once queue
+// one after another instead of stacking over the tracker.
+function showDispatchToast(d, nth) {
+  MOMENTS.topQ.push({ d, nth }); noteMoment('dispatch', d.id);
+  if (!MOMENTS.topBusy) nextTopMoment();
+}
+function nextTopMoment() {
+  const m = MOMENTS.topQ.shift();
+  const host = document.getElementById('momentTop');
+  if (!m || !host) { MOMENTS.topBusy = false; return; }
+  MOMENTS.topBusy = true;
+  host.innerHTML = `<div class="mt-banner" role="status">
+      <span class="mt-hex" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="#07080b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="mt-body"><div class="mt-lbl">Dispatch earned${m.nth ? ` · ${m.nth} of ${DISPATCHES.length}` : ''}</div>
+      <div class="mt-name">${m.d.name}</div><div class="mt-cond">${m.d.condition}</div></div></div>`;
+  host.classList.add('show');
+  setTimeout(() => { host.classList.remove('show'); setTimeout(nextTopMoment, 350); }, 4000);
+}
+
+// Permanent achievement (OPERATIVE and up): a full-screen moment, tap
+// anywhere or Continue to dismiss; queued ones follow.
+function queueUnlock(ach) {
+  MOMENTS.fullQ.push(ach); noteMoment('unlock', ach.id);
+  if (!MOMENTS.fullOpen) nextUnlockMoment();
+}
+function nextUnlockMoment() {
+  const a  = MOMENTS.fullQ.shift();
+  const ov = document.getElementById('unlockMoment');
+  if (!a || !ov) { MOMENTS.fullOpen = false; return; }
+  MOMENTS.fullOpen = true;
+  const lt = getLT(); const ul = lt.unlockedAch || {};
+  const got = ACHIEVEMENTS.filter(x => ul[x.id]).length;
+  const nu  = nextUnlock(lt);
+  const tierName = a.tier[0].toUpperCase() + a.tier.slice(1);
+  ov.className = 'unlock-moment show ' + a.tier;
+  ov.innerHTML = `<div class="um-card" role="dialog" aria-modal="true" aria-labelledby="umName">
+      <div class="um-badge">${achBadge(a.tier, true, 64)}</div>
+      <div class="um-tier">${tierName} unlocked</div>
+      <div class="um-name" id="umName">${a.name}</div>
+      <div class="um-flavor">“${a.flavor}”</div>
+      <div class="um-meta">${got} of ${ACHIEVEMENTS.length} unlocked${nu ? ` · next: ${nu.a.name} (${nu.target === 100 ? nu.cur + '%' : nu.cur + '/' + nu.target})` : ''}</div>
+      <button type="button" class="um-btn" onclick="closeUnlockMoment()">Continue</button>
+    </div>`;
+  ov.onclick = e => { if (e.target === ov) closeUnlockMoment(); };
+  setTimeout(() => ov.querySelector('.um-btn')?.focus(), 50);
+  if (a.tier === 'phantom') triggerPhantomFlash();
+}
+function closeUnlockMoment() {
+  const ov = document.getElementById('unlockMoment');
+  if (ov) { ov.className = 'unlock-moment'; ov.innerHTML = ''; }
+  MOMENTS.fullOpen = false;
+  if (MOMENTS.fullQ.length) setTimeout(nextUnlockMoment, 250);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && MOMENTS.fullOpen) closeUnlockMoment(); });
+
+// +currency banked chip after a completion. Lives 2.6s in the card's meta
+// row; survives re-renders inside that window because buildCard reads it.
+let _chip = null;
+function flashBanked(gid, text, pay) {
+  _chip = { gid, text, pay: pay || 0, until: Date.now() + 2600 };
+  noteMoment('chip', gid);
+  rerenderCard(gid);
+  setTimeout(() => { if (_chip && _chip.gid === gid && Date.now() >= _chip.until) { _chip = null; rerenderCard(gid); } }, 2700);
+}
+function chipText(c) {
+  return c.pay ? `+${c.pay} ${currencyShort(c.gid)} banked · ${c.text} cleared` : `${c.text} cleared`;
+}
+
+// Front secured: currency this game's paid tasks banked in its current week
+// (dailies across the week's day keys + weeklies). Derived, never stored.
+function weekCurrency(gid, all) {
+  const a = all || ld();
+  const g = GAMES.find(x => x.id === gid);
+  if (!g) return 0;
+  const wKey = wk(gid);
+  const start = new Date(wKey.replace(/^W(CZN)?/, '') + 'T00:00:00Z');
+  let n = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start); d.setUTCDate(d.getUTCDate() + i);
+    const key = 'D' + d.toISOString().slice(0, 10) + '-' + gid;
+    g.daily.forEach((t, j) => { if (t.jade && a[key]?.[gid]?.daily?.[j]) n += t.jade; });
+  }
+  g.weekly.forEach((t, j) => { if (t.jade && a[wKey]?.[gid]?.weekly?.[j]) n += t.jade; });
+  return n;
+}
+
+// Streak at risk: the quickest open daily, scored login/check-in first, then
+// claim/collect, then game priority. null if every daily is ticked.
+function fastestDaily(all) {
+  all = all || ld();
+  const score = t => /log ?in|check-in/i.test(t) ? 0 : /claim|collect/i.test(t) ? 1 : 2;
+  const c = [];
+  GAMES.forEach(g => g.daily.forEach((t, i) => {
+    if (!getv(null, g.id, 'daily', i, all)) c.push({ gid: g.id, idx: i, short: g.short, text: t.t.split(' — ')[0], s: score(t.t), p: g.priority });
+  }));
+  c.sort((a, b) => a.s - b.s || a.p - b.p || a.idx - b.idx);
+  return c[0] || null;
+}
+function streakRisk() {
+  const st = readStreak(); const n = getStreak();
+  if (!n || st.last === localISO()) return null;
+  const mid = new Date(); mid.setHours(24, 0, 0, 0);
+  const mins = Math.max(0, Math.round((mid - new Date()) / 60000));
+  if (mins >= 120) return null;
+  return { count: n, left: `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`, fastest: fastestDaily() };
+}
+function holdStreak() {
+  const f = fastestDaily();
+  if (!f) return;
+  setv(f.gid, 'daily', f.idx, true);
+  recordActivity();
+  afterChange(f.gid);
 }
 
 function triggerPhantomFlash() {
   const el = document.getElementById('phantomFlash');
+  if (!el) return;
   el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1200);
 }
 
@@ -2557,7 +2739,7 @@ function renderAchievements() {
     achs.forEach(a => {
       const isU = !!ul[a.id];
       html += `<div class="ach-card${isU?' unlocked '+a.tier:''}">
-        <div class="ach-icon">${a.icon}</div>
+        <div class="ach-icon">${achBadge(a.tier, isU, 26)}</div>
         <div class="ach-body">
           <div class="ach-name">${a.name}</div>
           <div class="ach-flavor">${a.flavor}</div>

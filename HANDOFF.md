@@ -2,7 +2,7 @@
 
 **For:** Fresh Claude instance taking over development
 **Date:** November 12, 2026
-**Current version:** v5.25
+**Current version:** v5.26
 **Live:** https://emeraldsimu-arch.github.io/czn-ops-theory/
 
 ---
@@ -241,6 +241,16 @@ the latch will already have rolled. Do not reorder init.
 
 **v5.16 change:** `recordCycleClear()` was extracted because `togCy()` and `sessionToggleCycle()` each incremented the cycle-clear fields directly — two writers on single-owner fields. Session Mode was added after the original table was written and nobody updated it. Behaviour was correct in practice (the two paths can't both fire for one clear), but it was exactly the shape of the v5.5 double-count bug. If you add a third entry point for clearing a cycle, call `recordCycleClear()` — do not write the fields inline.
 
+**v5.26 — reward moments add NO tracked fields.** Each moment is display
+only and is fired by the existing owner at the moment it flips the fact:
+Dispatch banner ← `checkDispatches()` (week latch), full-screen unlock ←
+`evaluateAchievements()` (`unlockedAch`), banked chip ← the tap handlers
+(`clearNext()` / `togT()` / `togCy()`), Front secured and streak-at-risk are
+derived on render. The one-tap streak hold (`holdStreak()`) goes through
+`setv()` + `recordActivity()`, so the streak and `streakSaves` keep their
+single owner. In-memory only: `MOMENTS` (queues) and `_chip`. If a future
+moment needs to survive a reload, give it a latch and add the row here first.
+
 **Never add a second writer to any field in this table.** The v5.5 bugs (double-count perfect weeks, undercount cycle clears) both came from two functions writing the same field.
 
 ---
@@ -457,6 +467,8 @@ Resolved in v5.21: events panel, tap targets, type floor, bottom tab bar, alerts
 ---
 
 ## 21. VERSION HISTORY — RECENT
+
+**v5.26 — B+ redesign, stage 4: reward moments + tier badges.** Mockup artboard "B+ Reward moments" (`Moments.dc.html`). +currency banked chip after Clear / paid tick / cycle clear (2.6s, card meta row). Dispatch earned: banner from the top, 4s, queued, "n of 10". Front secured: done card glows in its accent with "+X banked this week ≈ N pulls" (`weekCurrency()`). Streak at risk (final 2h before local midnight, streak live, nothing done today): alert card with a one-tap hold on the quickest open daily (`fastestDaily()` — login/check-in first, then claim/collect, then priority). OPERATIVE+ unlocks: full-screen moment (tap, Continue or Escape; queued); SIGNAL stays a toast — flip `FULLSCREEN_TIERS` to change. Emoji icons → drawn hexagon tier badges (`achBadge()`; `icon` in achievements.js is now unused). No new tracked fields (§8). Tests R1–R7. SW cache `nexus-v526-static`. **Open:** "The Window Did Not Close" → a Ledger claim in its final 24h (optional); PHANTOM additions on hold.
 
 **v5.25 — B+ redesign, stage 3: Ledger + achievements.** New **Ledger** tab (`buildLedger()`): missable currency by closing date — config events carrying `currency.pulls` / `currency.amount` / `claim: true` (new patch-day fields, see config.js header) plus today's paid dailies (claiming ticks the daily). Unclaimed pulls' worth with per-game bar, 48h risk line, lifetime banked. Claims store `nexus_v53_claims` (backed up). Ten new achievements (3 SIGNAL / 4 OPERATIVE / 3 VANGUARD) with their tracked fields (see §8). Pulls tab: "Waiting in the Ledger" and an estimate of pulls by the version end vs. the guarantee (`pullsOutlook()`). "Next resets" list removed from the Today panel (the strip replaces it). SW cache `nexus-v525-static`.
 

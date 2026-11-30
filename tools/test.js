@@ -78,7 +78,8 @@ function boot(isoNow, store = {}, preInit = '') {
     + ' recordActivity, getStreak, STRK, PREVWK, dispatchesDone, earnedDispatchIds, checkDispatches, checkDispatch,'
     + ' checkAllAchievements, cyclesClearedThisWeek, eventTaskInWindow, ACHIEVEMENTS, DISPATCHES,'
     + ' nextObjective, clearNext, cardChip, cardProgress, buildCard, nextUnlock, horizonItems, streakStatus,'
-    + ' toggleClaim, getClaims, ledgerUnclaimed, ledgerEvents, pullsBanked, pullsOutlook, buildTodayPanel, CLMK, toaEarlyClear, ledgerWeekClean };';
+    + ' toggleClaim, getClaims, ledgerUnclaimed, ledgerEvents, pullsBanked, pullsOutlook, buildTodayPanel, CLMK, toaEarlyClear, ledgerWeekClean,'
+    + ' MOMENTS, weekCurrency, fastestDaily, streakRisk, holdStreak, showAchToast, achBadge, readStreak };';
   vm.runInContext(src, ctx, { filename: 'nexus-bundle.js' });
   return { T: ctx.__T, ls, els, ctx };
 }
@@ -561,6 +562,64 @@ test('P1 Pulls outlook adds weekly yield to the version end plus the Ledger', ()
   const o = T.pullsOutlook('hsr', 1600);
   const wy = T.CONFIG.weeklyYields.hsr;
   eq(o.byEnd, Math.floor((1600 + (wy.daily + wy.weekly) * 2) / 160 + T.ledgerUnclaimed('hsr').pulls));
+});
+
+
+// ── R-series (v5.26): reward moments are display-only and fire once ──
+const LATE = '2026-12-01T04:30:00Z';   // Mon Nov 30, 22:30 CT — 1h30m to local midnight
+test('R1 Clear on a paid daily shows the banked chip; no state written for it', () => {
+  const { T, ls } = boot(MON);
+  const before = new Set(Object.keys(ls._d));
+  T.clearNext('czn');                                        // Achievement Schedule, 60 CR
+  eq(T.MOMENTS.fired.filter(x => x === 'chip:czn').length, 1);
+  eq(T.buildCard(T.GAMES[0], {}).includes('+60 CR banked · Achievement Schedule cleared'), true);
+  const added = Object.keys(ls._d).filter(k => !before.has(k)).sort();
+  eq(added.every(k => k === T.SK || k === T.STRK), true, 'only the task store and streak (written by their owners);');
+});
+test('R2 Dispatch banner fires once per latch flip, with its ordinal', () => {
+  const { T } = boot(MON);
+  T.GAMES.find(g => g.id === 'czn').daily.forEach((_, i) => T.setv('czn', 'daily', i, true));
+  T.checkDispatches(); T.checkDispatches(); T.checkDispatches();
+  eq(T.MOMENTS.fired.filter(x => x === 'dispatch:d_czn').length, 1);
+});
+test('R3 OPERATIVE+ unlocks go full screen; SIGNAL stays a toast', () => {
+  const { T } = boot(MON);
+  const op = T.ACHIEVEMENTS.find(a => a.tier === 'operative');
+  const sg = T.ACHIEVEMENTS.find(a => a.tier === 'signal');
+  T.showAchToast(op); T.showAchToast(sg);
+  eq([T.MOMENTS.fired.includes('unlock:' + op.id), T.MOMENTS.fired.includes('toast:' + sg.id)], [true, true]);
+  eq(T.MOMENTS.fullOpen, true);
+});
+test('R4 Front secured shows the week\'s banked currency across day keys', () => {
+  const { T } = boot(MON);
+  const a = T.ld(), g = 'hsr';
+  a['D2026-11-30-hsr'] = { hsr: { daily: { 0: true } } };   // Mon, 60 SJ
+  a['D2026-12-02-hsr'] = { hsr: { daily: { 0: true } } };   // Wed, same week
+  a['D2026-11-29-hsr'] = { hsr: { daily: { 0: true } } };   // Sun — previous week
+  T.sv(a);
+  eq(T.weekCurrency(g), 120);
+});
+test('R5 Streak at risk: only a live streak, not yet held today, under 2h', () => {
+  const a = boot(MON); a.T.togT('hsr', 'daily', 0, el(), ev0);     // streak 1 on Nov 30
+  eq(a.T.streakRisk(), null, 'held today;');
+  const b = boot('2026-12-01T20:00:00Z', carry(a.ls));               // Tue 14:00 CT
+  eq(b.T.streakRisk(), null, 'more than 2h left;');
+  const c = boot('2026-12-02T04:30:00Z', carry(a.ls));               // Tue 22:30 CT
+  const r = c.T.streakRisk();
+  eq([r.count, r.left, r.fastest.gid, r.fastest.text], [1, '1h 30m', 'ww', 'Claim daily login reward']);
+});
+test('R6 One-tap hold ticks the fastest daily and keeps the streak', () => {
+  const a = boot(MON); a.T.togT('hsr', 'daily', 0, el(), ev0);
+  const c = boot('2026-12-02T04:30:00Z', carry(a.ls));
+  c.T.holdStreak();
+  const wi = c.T.GAMES.find(g => g.id === 'ww').daily.findIndex(t => /login/i.test(t.t));
+  eq([c.T.getv(null, 'ww', 'daily', wi), c.T.getStreak(), c.T.streakRisk()], [true, 2, null]);
+  eq(c.T.getLT().streakSaves, 1, 'counted as a save by its one owner;');
+});
+test('R7 Tier badges: drawn SVG, no emoji, outline when locked', () => {
+  const { T } = boot(MON);
+  const on = T.achBadge('vanguard', true), off = T.achBadge('vanguard', false);
+  eq([on.startsWith('<svg'), on.includes('tbadge on'), off.includes('tbadge on'), /\p{Extended_Pictographic}/u.test(on)], [true, true, false, false]);
 });
 
 // ── Boot smoke: the full init path runs against the live config ──
