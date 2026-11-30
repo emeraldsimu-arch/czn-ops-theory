@@ -2,7 +2,7 @@
 
 **For:** Fresh Claude instance taking over development
 **Date:** November 12, 2026
-**Current version:** v5.22
+**Current version:** v5.23
 **Live:** https://emeraldsimu-arch.github.io/czn-ops-theory/
 
 ---
@@ -451,6 +451,8 @@ Resolved in v5.21: events panel, tap targets, type floor, bottom tab bar, alerts
 ---
 
 ## 21. VERSION HISTORY — RECENT
+
+**v5.23 — B+ redesign, stage 1: cards + legibility.** Approved mockups (project doc `claude/v5.22-redesign-plan.md`, canvas "NEXUS Redesign Mockups"). Cards: original SVG art plates (`CARD_ART`), motif-as-meter (CZN slashes / WW waveform / HSR rail / ZZZ scan bars), deadline chip, Next objective + Clear (`nextObjective()` / `clearNext()`), Spiral attempts as one diamond row, per-game card shapes, no idle breathing. Legibility: `--text-dim` #7383a0, 10px labels → 11px. Every completion path ends in `afterChange(gid)` (re-renders the card). SW: first-open updates (`updateViaCache:'none'`, `update()` on open/foreground, single reload on `controllerchange`; precache `cache:'reload'`). `games.js`: HoYoLAB check-in `jade` 0 → 30 (its text always said 30 PC). SW cache `nexus-v523-static`. **Next stages:** v5.24 top of screen (threat horizon, sortie ring, streak warning, next-achievement, table stakes, dispatch shelf); v5.25 Ledger tab + 10 achievements; v5.26 reward moments + badges.
 
 **v5.22 — Tracking integrity** (Nov 30 2026 audit T1–T7). Streak counts days with a completion, not app opens (`recordActivity()`, local day; broken streak reads 0). Dispatch bar, Record grid and `dispatchesDone()` read the week latch (earned this week). "Three Theaters Cleared" and the end-of-week "Cycle Clears" count clears stamped in that week. Achievement debounce split into SIGNAL 5s / OPERATIVE+ 60s passes plus a 5s dispatch pass. "The Window Did Not Close" now checks an event task done while that game's critical event is in its final 3 days. Streak started fresh (`migrateV522()`, Operator decision — old counts measured app opens; unlocked achievements kept). `v_tacet` needs six consecutive WW weeks and is renamed "The Discord Learned Your Name". Naming pass on nine non-PHANTOM achievements (display names only; ids unchanged). SW cache `nexus-v522-static`. **Roadmap shift:** the B+ redesign (see project doc `claude/v5.22-redesign-plan.md`) becomes v5.23; the `cadence` cycle type moves after it.
 
