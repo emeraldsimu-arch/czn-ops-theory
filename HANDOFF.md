@@ -2,7 +2,7 @@
 
 **For:** Fresh Claude instance taking over development
 **Date:** November 12, 2026
-**Current version:** v5.23
+**Current version:** v5.24
 **Live:** https://emeraldsimu-arch.github.io/czn-ops-theory/
 
 ---
@@ -451,6 +451,8 @@ Resolved in v5.21: events panel, tap targets, type floor, bottom tab bar, alerts
 ---
 
 ## 21. VERSION HISTORY — RECENT
+
+**v5.24 — B+ redesign, stage 2: top of the tracker.** Operator panel (`buildOpsPanel()`): sortie ring of today's dailies per game with the streak in the centre, streak status (secured / holds until local midnight / at risk under 2h), Week %, and the next unlock (`nextUnlock()` over `ACH_PROGRESS`, SIGNAL–VANGUARD only). Threat horizon (`buildHorizon()`): 14-day strip of patch ends, open cycles and events, tap a day for its list, "Beyond" for the next critical past 14 days. "Still on the table today" line. Dispatch shelf (hexes, earned = lit) replaces the dispatch bar; header progress bar removed. No new stored fields. SW cache `nexus-v524-static`.
 
 **v5.23 — B+ redesign, stage 1: cards + legibility.** Approved mockups (project doc `claude/v5.22-redesign-plan.md`, canvas "NEXUS Redesign Mockups"). Cards: original SVG art plates (`CARD_ART`), motif-as-meter (CZN slashes / WW waveform / HSR rail / ZZZ scan bars), deadline chip, Next objective + Clear (`nextObjective()` / `clearNext()`), Spiral attempts as one diamond row, per-game card shapes, no idle breathing. Legibility: `--text-dim` #7383a0, 10px labels → 11px. Every completion path ends in `afterChange(gid)` (re-renders the card). SW: first-open updates (`updateViaCache:'none'`, `update()` on open/foreground, single reload on `controllerchange`; precache `cache:'reload'`). `games.js`: HoYoLAB check-in `jade` 0 → 30 (its text always said 30 PC). SW cache `nexus-v523-static`. **Next stages:** v5.24 top of screen (threat horizon, sortie ring, streak warning, next-achievement, table stakes, dispatch shelf); v5.25 Ledger tab + 10 achievements; v5.26 reward moments + badges.
 
