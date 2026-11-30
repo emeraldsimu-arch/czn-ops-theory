@@ -1,5 +1,7 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.25 — SERVICE WORKER
+// NEXUS v5.26 — SERVICE WORKER
+// v5.26: CACHE_NAME nexus-v525-static → nexus-v526-static (reward moments —
+//   index.html, app.js, style.css changed). No fetch-logic changes.
 // v5.25: CACHE_NAME nexus-v524-static → nexus-v525-static (Ledger tab —
 //   index.html, app.js, style.css changed). No fetch-logic changes.
 // v5.24: CACHE_NAME nexus-v523-static → nexus-v524-static (index.html,
@@ -45,7 +47,7 @@
 //   - fetch: opaque/error responses no longer poison the cache
 // ═══════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'nexus-v525-static';
+const CACHE_NAME = 'nexus-v526-static';
 
 const ASSETS = [
   '/czn-ops-theory/',

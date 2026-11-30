@@ -419,6 +419,9 @@ pinInit();
 <div class="scanline"></div>
 <div class="phantom-flash" id="phantomFlash"></div>
 <div class="toast-wrap" id="toastWrap"></div>
+<!-- v5.26: reward moments — dispatch banner (top) and permanent unlock (full screen) -->
+<div class="moment-top" id="momentTop" aria-live="polite"></div>
+<div class="unlock-moment" id="unlockMoment"></div>
 
 <!-- SESSION MODE OVERLAY -->
 <div id="sessionOverlay">
@@ -528,6 +531,7 @@ pinInit();
   <div class="view active" id="view-tracker">
     <!-- v5.24: operator panel, threat horizon, table stakes (B+ stage 2) -->
     <section class="ops-panel" id="opsPanel" aria-label="Operator status"></section>
+    <div id="streakRisk"></div>
     <section class="horizon" id="horizon" aria-label="Deadlines, next 14 days"></section>
     <div class="table-stakes" id="tableStakes"></div>
     <div id="todayPanel"></div>

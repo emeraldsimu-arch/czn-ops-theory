@@ -1,4 +1,4 @@
-// NEXUS v5.25 — CONFIG
+// NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
 // Last verified: 2026-11-30
 // Next review: 2026-12-01 (ZZZ 3.3 ends — 3.4 "The Finality of the Day"
@@ -68,6 +68,9 @@
 //   new window runs to the Nov 27 reset. NEXT RESET convention. DERIVED
 //   from the fixed 14-day cadence (Sep 4 / 18 / Oct 2 / 16 / 30 / Nov 13).
 //   Everything else confirmed unchanged from the 2026-11-12 pass.
+//
+// v5.26 code release (B+ stage 4 — reward moments + tier badges):
+//   CONFIG.version 5.25 -> 5.26. No date, event or field changed.
 //
 // v5.25 code release (B+ stage 3 — Ledger): CONFIG.version 5.24 -> 5.25.
 //   NEW EVENT FIELDS read by the Ledger tab (patch-day data from now on):
@@ -188,7 +191,7 @@
 // ═══════════════════════════════════════════════════════════
 
 const CONFIG = {
-  version: '5.25',
+  version: '5.26',
   lastVerified: '2026-11-30',
 
   resetTimes: {
