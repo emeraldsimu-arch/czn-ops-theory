@@ -1,7 +1,20 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.15 — ACHIEVEMENTS
+// NEXUS v5.22 — ACHIEVEMENTS
 // SIGNAL → OPERATIVE → VANGUARD → PHANTOM
 // Weekly Dispatches (reset with week key)
+// Changes from v5.15 (v5.22 tracking-integrity release):
+//   - o_event "The Window Did Not Close" now checks what its flavor says:
+//     an event task completed while that game's critical event is in its
+//     final 3 days (eventTaskInWindow() in app.js). See app.js T6.
+//   - Streak achievements (o_streak7, v_streak30, p_bella) are unchanged
+//     here but now measure days with a completion, not app opens (app.js T1).
+//   - s_deploy (5) and v_season (10) now count dispatches EARNED this week
+//     via dispatchesDone() reading the latch (app.js T2).
+//   - v_tacet: six consecutive WW weeks (was one tick); renamed "The
+//     Discord Learned Your Name" with new flavor (Operator request).
+//   - Naming pass (Operator-approved 2026-11-30), display names only, ids
+//     unchanged: Manifest Logged -> The Nightmare Takes Attendance; Waveplate, Spent -> An Echo Answers Back; Static Cleared, Signal Found -> Random Play Opens on Time; Signal Logged to the Archive -> A Note Left for the Next Operator; Deployment Confirmed -> The Orders Started Arriving; One Front Mastered -> A Front Falls Silent; All Theaters Operational -> Four Fronts Burning at Once; Twenty-Five Cycles Run -> The Reset Doesn't Reach You; Every Dispatch Answered -> Nothing Left in the Outbox.
+//   - No PHANTOM entries changed.
 // Changes from v5.6:
 //   - REMOVED the helper stub block at the bottom of this file.
 //     The stubs (totalDone, allDaily, cyclesDone, gPct, gamePct,
@@ -27,7 +40,8 @@
 // The check() functions below call helpers defined in app.js at
 // global scope: totalDone, allDaily, cyclesDone, gPct, gamePct,
 // allMats, spiralFull, hsrEndgameDone, wwEndgameDone,
-// dispatchesDone, getv, getCy, and the GAMES array from games.js.
+// dispatchesDone, eventTaskInWindow, getv, getCy, and the GAMES array
+// from games.js.
 // index.html must keep loading data files BEFORE app.js, and
 // checkAllAchievements() only runs after DOM load, so all of these
 // resolve by the time any check() is evaluated.
@@ -57,7 +71,7 @@ const ACHIEVEMENTS = [
   },
   {
     id: 's_manifest', tier: 'signal', game: 'CZN', icon: '📋',
-    name: 'Manifest Logged',
+    name: 'The Nightmare Takes Attendance',
     flavor: "The SS Nightmare's systems register your activity for the first time.",
     check: (ws, lt) => allDaily('czn', ws),
   },
@@ -69,7 +83,7 @@ const ACHIEVEMENTS = [
   },
   {
     id: 's_waveplate', tier: 'signal', game: 'WW', icon: '🌊',
-    name: 'Waveplate, Spent',
+    name: 'An Echo Answers Back',
     flavor: 'The energy flows, the world responds.',
     check: (ws, lt) => allDaily('ww', ws),
   },
@@ -81,19 +95,19 @@ const ACHIEVEMENTS = [
   },
   {
     id: 's_static', tier: 'signal', game: 'ZZZ', icon: '📺',
-    name: 'Static Cleared, Signal Found',
+    name: 'Random Play Opens on Time',
     flavor: "New Eridu runs on errands and Battery Charge. You've started spending both.",
     check: (ws, lt) => allDaily('zzz', ws),
   },
   {
     id: 's_archive', tier: 'signal', game: 'ALL', icon: '📡',
-    name: 'Signal Logged to the Archive',
+    name: 'A Note Left for the Next Operator',
     flavor: 'NEXUS recorded your words. The archive has begun.',
     check: (ws, lt) => !!(lt.hasNote),
   },
   {
     id: 's_deploy', tier: 'signal', game: 'ALL', icon: '🛰',
-    name: 'Deployment Confirmed',
+    name: 'The Orders Started Arriving',
     flavor: 'Presence verified. Operator status: active.',
     check: (ws, lt) => dispatchesDone(ws, lt) >= 5,
   },
@@ -113,7 +127,7 @@ const ACHIEVEMENTS = [
   },
   {
     id: 'o_theater', tier: 'operative', game: 'ALL', icon: '🎯',
-    name: 'One Front Mastered',
+    name: 'A Front Falls Silent',
     flavor: 'Every theater has a general. You found yours.',
     check: (ws, lt) => GAMES.some(g => gamePct(g, ws) >= 100),
   },
@@ -130,18 +144,15 @@ const ACHIEVEMENTS = [
     check: (ws, lt) => GAMES.filter(g => gamePct(g, ws) >= 75).length >= 2,
   },
   {
-    // Redesigned in v5.6 — previous condition used criticalEventsCompleted
-    // which was never written anywhere in the codebase (permanently locked).
-    // Current condition: complete all dailies for any one game on 3 separate
-    // days in the current week. Reads lt.dailyCompletions[gid] (flat integer,
-    // written by updateLT() — resets each Monday with the week key).
+    // v5.22 (T6): the v5.6 condition ("all dailies of one game on 3 days
+    // this week") did not match the name or flavor. It now fires when an
+    // event-tagged task is completed for a game while one of THAT game's
+    // critical events (config.js events, tier 'critical') is in its final
+    // 3 days. eventTaskInWindow() lives in app.js. No new state.
     id: 'o_event', tier: 'operative', game: 'ALL', icon: '🗓',
     name: 'The Window Did Not Close',
     flavor: 'Someone told you it was expiring. You listened.',
-    check: (ws, lt) => {
-      const dc = lt.dailyCompletions || {};
-      return ['czn','ww','hsr','zzz'].some(gid => (dc[gid] || 0) >= 3);
-    },
+    check: (ws, lt) => eventTaskInWindow(),
   },
   {
     id: 'o_spiral', tier: 'operative', game: 'CZN', icon: '🗼',
@@ -177,23 +188,24 @@ const ACHIEVEMENTS = [
   },
   {
     id: 'v_all4', tier: 'vanguard', game: 'ALL', icon: '🌐',
-    name: 'All Theaters Operational',
+    name: 'Four Fronts Burning at Once',
     flavor: 'Four games. Four fronts. All active simultaneously.',
     check: (ws, lt) => GAMES.filter(g => gamePct(g, ws) >= 75).length >= 4,
   },
   {
     id: 'v_cycles25', tier: 'vanguard', game: 'ALL', icon: '🔄',
-    name: 'Twenty-Five Cycles Run',
+    name: "The Reset Doesn't Reach You",
     flavor: "The modes reset. You don't.",
     check: (ws, lt) => (lt.totalCycleClears || 0) >= 25,
   },
   {
-    // weekly[0] is the tacet discord boss task in games.js WW weekly array.
-    // Index corrected in v5.6 after ww_tg moved to endgameModes.
+    // v5.22 (T9): six CONSECUTIVE WW weeks with the Tacet Discord weekly
+    // done (was a single tick — far too easy for VANGUARD). Run tracked in
+    // lt.tacetRun by updateLT(). Renamed from "Tacet Discord, Silenced Weekly".
     id: 'v_tacet', tier: 'vanguard', game: 'WW', icon: '🎵',
-    name: 'Tacet Discord, Silenced Weekly',
-    flavor: "The discord doesn't stop generating. You kept pace with it.",
-    check: (ws, lt) => getv(ws, 'ww', 'weekly', 0),
+    name: 'The Discord Learned Your Name',
+    flavor: "Six weeks running, the Tacet Discords fell on schedule. Somewhere in Solaris-3, they've started to expect you.",
+    check: (ws, lt) => (lt.tacetRun?.run || 0) >= 6,
   },
   {
     id: 'v_memory', tier: 'vanguard', game: 'HSR', icon: '💭',
@@ -215,7 +227,7 @@ const ACHIEVEMENTS = [
   },
   {
     id: 'v_season', tier: 'vanguard', game: 'ALL', icon: '📌',
-    name: 'Every Dispatch Answered',
+    name: 'Nothing Left in the Outbox',
     flavor: 'The window opened. You were already through it.',
     check: (ws, lt) => dispatchesDone(ws, lt) >= 10,
   },
