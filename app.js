@@ -1,7 +1,20 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.23 — APP.JS
+// NEXUS v5.24 — APP.JS
 // All application logic and state management. localStorage only.
 // GitHub: emeraldsimu-arch/czn-ops-theory
+// Changes from v5.23 — B+ redesign, stage 2 (top of the tracker):
+//   - Operator panel (buildOpsPanel): sortie ring of today's dailies per
+//     game, streak in the centre, streak status (secured / holds until
+//     midnight / at risk < 2h), "next unlock" — the locked SIGNAL–VANGUARD
+//     achievement closest to done (nextUnlock / ACH_PROGRESS).
+//   - Threat horizon (buildHorizon): 14-day strip of patch ends, open
+//     cycles and events; tap a day for its list; "Beyond" names the next
+//     critical event past 14 days; amber marker when data is stale.
+//   - "Still on the table today": currency from unticked paid dailies.
+//   - Dispatch shelf replaces the dispatch bar: a hex per dispatch (lit =
+//     earned this week), tap for its condition and how far off it is.
+//   - Header progress bar removed (the ring + "Week n%" replace it).
+//   - Read-only views over existing state; no new stored fields.
 // Changes from v5.22 — B+ redesign, stage 1 (cards + legibility):
 //   - Game cards rebuilt: original SVG art plate per game (CARD_ART — no
 //     official art), the game's motif as its progress meter (meterHTML),
@@ -775,23 +788,195 @@ function buildTodayPanel() {
 }
 
 // ── DISPATCH BAR ──
+// ═══ v5.24 — TOP OF THE TRACKER (B+ stage 2) ═══
+// Operator panel (sortie ring + streak + next unlock), threat horizon
+// (14-day deadline strip), "still on the table today", dispatch shelf.
+// All read-only views over existing state: no new stored fields.
+
+// ── Dispatch shelf (replaces the v5.21 dispatch bar) ──
+let _dispSel = null;
+function dispatchHint(d, all) {
+  const m = /^d_(czn|ww|hsr|zzz)$/.exec(d.id);
+  if (m) {
+    const g = GAMES.find(x => x.id === m[1]);
+    const left = g.daily.filter((_, i) => !getv(null, g.id, 'daily', i, all)).length;
+    return left ? `${left} ${g.short} ${left === 1 ? 'daily' : 'dailies'} to go today` : '';
+  }
+  if (d.id === 'd_tower')  { const n = [0,1,2,3,4].filter(i => getv(null, 'czn', 'weekly', i, all)).length; return `${5 - n} attempts to go`; }
+  if (d.id === 'd_cycles') { const n = cyclesClearedThisWeek(); return `${Math.max(0, 3 - n)} more this week`; }
+  if (d.id === 'd_75' || d.id === 'd_perfect') return `${gPct()}% now`;
+  return '';
+}
 function updateDispatchBar() {
   // v5.22 (T2): earned this week (latch), not "true right now".
   const ids   = earnedDispatchIds();
   const done  = DISPATCHES.filter(d => ids[d.id]).length;
   const total = DISPATCHES.length;
-  const pct   = Math.round(done / total * 100);
-  document.getElementById('dFill').style.width = pct + '%';
-  document.getElementById('dCount').textContent = done + ' / ' + total;
-  const pips = document.getElementById('dPips');
-  pips.innerHTML = DISPATCHES.map(d => `<div class="pip${ids[d.id]?' earned':''}"></div>`).join('');
+  const all   = ld();
+  const shelf = document.getElementById('dispatchShelf');
+  if (shelf) {
+    // Default selection: the unearned dispatch closest to done.
+    if (!_dispSel || !DISPATCHES.some(d => d.id === _dispSel)) {
+      const near = DISPATCHES.filter(d => !ids[d.id] && /^d_(czn|ww|hsr|zzz)$/.test(d.id))
+        .map(d => ({ d, left: GAMES.find(g => 'd_' + g.id === d.id).daily.filter((_, i) => !getv(null, d.id.slice(2), 'daily', i, all)).length }))
+        .sort((a, b) => a.left - b.left)[0];
+      _dispSel = (near || {}).d?.id || (DISPATCHES.find(d => !ids[d.id]) || DISPATCHES[0]).id;
+    }
+    const sel = DISPATCHES.find(d => d.id === _dispSel);
+    const hint = ids[sel.id] ? 'Earned this week.' : dispatchHint(sel, all);
+    shelf.innerHTML = `<div class="ds-hdr"><span class="ds-title">Dispatches this week</span><span class="ds-count">${done} / ${total}</span></div>
+      <div class="ds-row" role="group" aria-label="Dispatches">${DISPATCHES.map(d =>
+        `<button type="button" class="ds-hex${ids[d.id] ? ' on' : ''}${d.id === _dispSel ? ' sel' : ''}" aria-pressed="${d.id === _dispSel}" aria-label="${d.name}${ids[d.id] ? ', earned' : ''}" onclick="selectDispatch('${d.id}')"><i></i></button>`).join('')}</div>
+      <div class="ds-sel"><div class="ds-name">${sel.name}</div><div class="ds-cond">${sel.condition}${hint ? ` — <span class="${ids[sel.id] ? 'ds-ok' : ''}">${hint}</span>` : ''}</div></div>`;
+  }
   // v5.21: keep the long/short label spans (bottom tab bar on phones).
   const tab = document.getElementById('achTab');
-  const lbl = `<span class="nt-long">Achievements</span><span class="nt-short">Record</span>`;
-  if (done > 0 && done < total) tab.innerHTML = `${lbl} <span class="dispatch-badge">${done}</span>`;
-  else if (done >= total)        tab.innerHTML = `${lbl} <span class="dispatch-badge" style="background:var(--ok)">✓</span>`;
-  else                           tab.innerHTML = lbl;
+  if (tab) {
+    const lbl = `<span class="nt-long">Achievements</span><span class="nt-short">Record</span>`;
+    if (done > 0 && done < total) tab.innerHTML = `${lbl} <span class="dispatch-badge">${done}</span>`;
+    else if (done >= total)        tab.innerHTML = `${lbl} <span class="dispatch-badge" style="background:var(--ok)">✓</span>`;
+    else                           tab.innerHTML = lbl;
+  }
 }
+function selectDispatch(id) { _dispSel = id; updateDispatchBar(); }
+
+// ── Next unlock: the locked achievement closest to done ──
+// Only achievements with a countable target are listed; PHANTOM excluded.
+const ACH_PROGRESS = {
+  s_savedata: () => [cyclesDone(), 1],
+  s_deploy:   lt => [dispatchesDone(null, lt), 5],
+  o_perfect1: () => [gPct(), 100],
+  o_streak7:  lt => [lt.currentStreak || 0, 7],
+  o_theater:  () => [Math.max(...GAMES.map(g => gamePct(g))), 100],
+  o_dual:     () => [GAMES.filter(g => gamePct(g) >= 75).length, 2],
+  o_spiral:   () => [[0,1,2,3,4].filter(i => getv(null, 'czn', 'weekly', i)).length, 5],
+  o_hsr4:     () => [['hsr_moc','hsr_pf','hsr_as','hsr_aa'].filter(getCy).length, 4],
+  o_ww2:      () => [['ww_toa','ww_ww','ww_em','ww_tg'].filter(getCy).length, 4],
+  v_streak30: lt => [lt.longestStreak || 0, 30],
+  v_codex:    lt => [lt.totalPerfectWeeks || 0, 5],
+  v_all4:     () => [GAMES.filter(g => gamePct(g) >= 75).length, 4],
+  v_cycles25: lt => [lt.totalCycleClears || 0, 25],
+  v_tacet:    lt => [lt.tacetRun?.run || 0, 6],
+  v_memory:   lt => [lt.hsrLifetimeCycleClears || 0, 6],
+  v_proxy:    () => [gamePct(GAMES.find(g => g.id === 'zzz')), 100],
+  v_season:   lt => [dispatchesDone(null, lt), 10],
+};
+function nextUnlock(lt) {
+  lt = lt || getLT();
+  const ul = lt.unlockedAch || {};
+  const order = { signal: 0, operative: 1, vanguard: 2 };
+  const c = ACHIEVEMENTS
+    .filter(a => !ul[a.id] && ACH_PROGRESS[a.id] && a.tier in order)
+    .map(a => { let v = [0, 1]; try { v = ACH_PROGRESS[a.id](lt); } catch {} return { a, cur: Math.min(v[0], v[1]), target: v[1] }; })
+    .filter(x => x.cur < x.target)
+    .sort((x, y) => (y.cur / y.target) - (x.cur / x.target) || order[x.a.tier] - order[y.a.tier]);
+  return c[0] || null;
+}
+
+// ── Operator panel: sortie ring (today's dailies per game), streak, next unlock ──
+function streakStatus() {
+  const st = readStreak();
+  const today = localISO();
+  const n = getStreak();
+  if (st.last === today) return { cls: 'ok', text: `Streak secured for today` };
+  const mid = new Date(); mid.setHours(24, 0, 0, 0);
+  const mins = Math.max(0, Math.round((mid - new Date()) / 60000));
+  const left = `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+  if (!n) return { cls: 'idle', text: `Clear anything today to start a streak` };
+  return { cls: mins < 120 ? 'risk' : 'warn', text: `Streak holds until midnight — ${left} left` };
+}
+function buildOpsPanel() {
+  const el = document.getElementById('opsPanel');
+  if (!el) return;
+  const all = ld();
+  const C = 2 * Math.PI * 52, Q = C / 4, GAP = 7, SEG = Q - GAP;
+  let sweepDone = 0, sweepTotal = 0;
+  const arcs = GAMES.map((g, i) => {
+    const d = g.daily.filter((_, k) => getv(null, g.id, 'daily', k, all)).length;
+    sweepDone += d; sweepTotal += g.daily.length;
+    const len = g.daily.length ? SEG * d / g.daily.length : 0;
+    const off = -(i * Q + GAP / 2);
+    const full = d === g.daily.length && d > 0;
+    return `<circle cx="64" cy="64" r="52" class="or-bg" style="stroke:var(${g.accent})" stroke-dasharray="${SEG} ${C - SEG}" stroke-dashoffset="${off}"/>`
+      + `<circle cx="64" cy="64" r="52" class="or-fg${full ? ' full' : ''}" style="stroke:var(${g.accent});color:var(${g.accent})" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${off}"/>`;
+  }).join('');
+  const streak = getStreak();
+  const ss = streakStatus();
+  const nu = nextUnlock();
+  const TC = { signal: 'var(--signal)', operative: 'var(--operative)', vanguard: 'var(--vanguard)' };
+  const nuHTML = nu ? `<div class="op-nu">
+      <div class="op-nu-row"><span class="op-nu-name">${nu.a.name}</span><span class="op-nu-n" style="color:${TC[nu.a.tier]}">${nu.target === 100 ? nu.cur + '%' : nu.cur + '/' + nu.target}</span></div>
+      <div class="op-nu-bar" style="--tc:${TC[nu.a.tier]}"><i style="width:${Math.round(nu.cur / nu.target * 100)}%"></i></div>
+      <div class="op-nu-sub">${nu.a.tier[0].toUpperCase() + nu.a.tier.slice(1)} · next unlock</div></div>` : '';
+  el.innerHTML = `<div class="op-ring" role="img" aria-label="Today's dailies ${sweepDone} of ${sweepTotal}. Streak ${streak} days.">
+      <svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true"><g transform="rotate(-90 64 64)">${arcs}</g><circle cx="64" cy="64" r="38" fill="none" stroke="rgba(255,255,255,0.06)"/></svg>
+      <div class="op-ring-c"><div class="op-streak">${streak}</div><div class="op-streak-l">day streak</div></div>
+    </div>
+    <div class="op-side">
+      <div><div class="op-lbl">Today's sweep</div><div class="op-sweep">${sweepDone}<span> / ${sweepTotal} dailies</span></div><div class="op-week">Week ${gPct()}%</div></div>
+      <div class="op-streak-status ${ss.cls}">${ss.text}</div>
+      ${nuHTML}
+    </div>`;
+  // Still on the table: currency from today's unticked paid dailies.
+  const tbl = document.getElementById('tableStakes');
+  if (tbl) {
+    const parts = GAMES.map(g => {
+      const v = g.daily.reduce((n, t, i) => n + (!getv(null, g.id, 'daily', i, all) ? (t.jade || 0) : 0), 0);
+      return v ? `<span style="color:var(${g.accent})">${v} ${currencyShort(g.id)}</span>` : '';
+    }).filter(Boolean);
+    tbl.innerHTML = parts.length
+      ? `<span class="ts-ic" aria-hidden="true">✦</span><span>Still on the table today: ${parts.join(' · ')}</span>`
+      : `<span class="ts-ic ok" aria-hidden="true">✦</span><span>Every paid daily is banked.</span>`;
+    tbl.classList.toggle('clear', !parts.length);
+  }
+}
+
+// ── Threat horizon: everything that closes in the next 14 days ──
+let _hzSel = null;
+function horizonItems() {
+  const items = [];
+  CONFIG.patches.forEach(p => { const d = daysUntil(p.ends); if (d !== null && d >= 0) items.push({ d, g: p.game, kind: 'patch', name: `Version ${p.version} ends`, done: false }); });
+  GAMES.forEach(g => g.endgameModes.forEach(m => {
+    const c = CONFIG.cycles[m.cycleKey];
+    if (!c || c.type === 'weekly' || !isCycleOpen(m.cycleKey)) return;
+    const d = daysUntil(c.ends);
+    if (d !== null && d >= 0) items.push({ d, g: g.id, kind: 'cycle', name: m.name.split(' (')[0], done: getCy(m.cycleKey) });
+  }));
+  (CONFIG.events || []).forEach(e => { const d = daysUntil(e.ends); if (d !== null && d >= 0) items.push({ d, g: e.game, kind: e.tier === 'critical' ? 'critical' : 'event', name: e.name, done: false }); });
+  return items;
+}
+function buildHorizon() {
+  const el = document.getElementById('horizon');
+  if (!el) return;
+  const items = horizonItems();
+  const within = items.filter(x => x.d <= 14);
+  if (_hzSel === null) _hzSel = (within.filter(x => !x.done).sort((a, b) => a.d - b.d)[0] || { d: 0 }).d;
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const cols = [], nums = [];
+  for (let i = 0; i <= 14; i++) {
+    const dt = todayLocal(); dt.setDate(dt.getDate() + i);
+    const its = within.filter(x => x.d === i);
+    const ticks = its.map(x => `<span class="hz-t k-${x.kind}${x.done ? ' done' : ''}" style="--c:var(--${x.g})">${x.kind === 'critical' ? '<b></b>' : ''}</span>`).join('');
+    cols.push(`<button type="button" class="hz-day${i === _hzSel ? ' sel' : ''}${i === 0 ? ' today' : ''}" aria-pressed="${i === _hzSel}" aria-label="${wd[dt.getDay()]} ${mo[dt.getMonth()]} ${dt.getDate()}: ${its.filter(x => !x.done).length} closing" onclick="selectHorizonDay(${i})">${ticks}</button>`);
+    nums.push(`<span class="${i === _hzSel ? 'sel' : ''}${i === 0 ? ' today' : ''}">${dt.getDate()}</span>`);
+  }
+  const sd = todayLocal(); sd.setDate(sd.getDate() + _hzSel);
+  const rel = _hzSel === 0 ? 'today' : _hzSel === 1 ? 'tomorrow' : `in ${_hzSel} days`;
+  const KIND = { patch: 'version end', cycle: 'cycle', critical: 'critical', event: 'event' };
+  const list = within.filter(x => x.d === _hzSel).sort((a, b) => (a.done - b.done) || (b.kind === 'critical') - (a.kind === 'critical'));
+  const listHTML = list.length ? list.map(x => {
+    const g = GAMES.find(y => y.id === x.g);
+    return `<div class="hz-it${x.done ? ' done' : ''}"><span class="hz-tag" style="--c:var(--${x.g})">${g?.short || x.g}</span><span class="hz-nm">${x.name}</span><span class="hz-k${x.kind === 'critical' ? ' crit' : ''}">${x.done ? 'cleared' : KIND[x.kind]}</span></div>`;
+  }).join('') : `<div class="hz-empty">Nothing closes this day.</div>`;
+  const beyond = items.filter(x => x.d > 14 && x.kind === 'critical').sort((a, b) => a.d - b.d)[0];
+  const stale = checkCycleFreshness().stale;
+  el.innerHTML = `<div class="hz-hdr"><span class="hz-title">Next 14 days</span>${stale ? '<span class="hz-due">● data update due</span>' : ''}</div>
+    <div class="hz-cols">${cols.join('')}</div>
+    <div class="hz-nums" aria-hidden="true">${nums.join('')}</div>
+    <div class="hz-sel"><div class="hz-sel-t">${wd[sd.getDay()]} ${mo[sd.getMonth()]} ${sd.getDate()} — ${rel}</div>${listHTML}</div>
+    ${beyond ? `<div class="hz-beyond">Beyond: <span style="color:var(--${beyond.g})">${beyond.name}</span> — ${beyond.d} days</div>` : ''}`;
+}
+function selectHorizonDay(i) { _hzSel = i; buildHorizon(); }
 
 // ── URGENCY (Endgame Alerts) ──
 // v5.21: renders into #urgRow inside the Today panel (buildTodayPanel calls
@@ -1221,8 +1406,9 @@ function togCol(gid) {
 
 function updateGlobals() {
   const s = wsFull(); const p = gPct(s);
-  document.getElementById('gbarFill').style.width = p + '%';
-  document.getElementById('gbarPct').textContent  = p + '%';
+  const gf = document.getElementById('gbarFill'); if (gf) gf.style.width = p + '%';
+  const gp = document.getElementById('gbarPct');  if (gp) gp.textContent = p + '%';
+  buildOpsPanel(); buildHorizon();   // v5.24
   updateDispatchBar();
 }
 
@@ -2668,6 +2854,7 @@ render();
 updateLT();
 initSyncStatus();
 setTimeout(initDebugLongPress, 500);
+setInterval(buildOpsPanel, 60000);   // v5.24: streak countdown stays current
 
 // v5.23: updates land on the FIRST open after a push. Before, the cached
 // shell was served and the new one only appeared on the launch after that.
