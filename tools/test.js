@@ -77,7 +77,8 @@ function boot(isoNow, store = {}, preInit = '') {
     + ' confirmReset, getColPrefs, togCol, cycleIdentity, BACKUP_KEYS, COLK, SK, LTK, buildEvents, cardSummary,'
     + ' recordActivity, getStreak, STRK, PREVWK, dispatchesDone, earnedDispatchIds, checkDispatches, checkDispatch,'
     + ' checkAllAchievements, cyclesClearedThisWeek, eventTaskInWindow, ACHIEVEMENTS, DISPATCHES,'
-    + ' nextObjective, clearNext, cardChip, cardProgress, buildCard, nextUnlock, horizonItems, streakStatus };';
+    + ' nextObjective, clearNext, cardChip, cardProgress, buildCard, nextUnlock, horizonItems, streakStatus,'
+    + ' toggleClaim, getClaims, ledgerUnclaimed, ledgerEvents, pullsBanked, pullsOutlook, buildTodayPanel, CLMK, toaEarlyClear, ledgerWeekClean };';
   vm.runInContext(src, ctx, { filename: 'nexus-bundle.js' });
   return { T: ctx.__T, ls, els, ctx };
 }
@@ -467,6 +468,99 @@ test('H3 streak status: secured after a completion today, warns otherwise', () =
   eq(a.T.streakStatus().cls, 'ok');
   const b = boot(TUE, carry(a.ls));
   eq(b.T.streakStatus().cls === 'warn' || b.T.streakStatus().cls === 'risk', true);
+});
+
+// ── v5.25 Ledger + achievements ──
+const ledgerEv = (T, extra) => { T.CONFIG.events.length = 0; T.CONFIG.events.push(
+  { id: 'L1', game: 'zzz', tier: 'critical', name: 'Tapes', ends: '2026-12-01', currency: { pulls: 10 } },
+  { id: 'L2', game: 'hsr', tier: 'critical', name: 'Free 5', ends: '2026-12-22', currency: { pulls: 20, extra: '1 limited 5★' } },
+  { id: 'L3', game: 'czn', tier: 'standard', name: 'Banner', ends: '2026-12-02', currency: { amount: 0 } },
+  ...(extra || [])); };
+test('L1 ledger rows: claimable events only (not rate-up banners)', () => {
+  const { T } = boot(MON); ledgerEv(T);
+  eq(T.ledgerEvents().map(e => e.id), ['L1', 'L2']);
+});
+test('L2 claiming counts once toward lifetime, survives untick/re-tick', () => {
+  const { T } = boot(MON); ledgerEv(T);
+  T.toggleClaim('L1'); T.toggleClaim('L1'); T.toggleClaim('L1');
+  eq([T.getLT().ledgerClaims, T.getLT().claimPullsBanked], [1, 10]);
+  eq(T.getClaims().L1.claimed, true);
+  eq(T.getStreak(), 1, 'a claim is activity;');
+});
+test('L3 unclaimed total = open events + today\'s unticked paid dailies', () => {
+  const { T } = boot(MON); ledgerEv(T);
+  const paid = T.GAMES.reduce((n, g) => n + g.daily.filter(t => t.jade).reduce((m, t) => m + t.jade / 160, 0), 0);
+  eq(Math.round((T.ledgerUnclaimed().pulls - 30 - paid) * 1000), 0);
+  T.toggleClaim('L2');
+  eq(Math.round((T.ledgerUnclaimed().pulls - 10 - paid) * 1000), 0);
+  eq(T.ledgerUnclaimed().extras, []);
+});
+test('L4 paid tasks bank currency once; pullsBanked adds claims + tasks', () => {
+  const { T } = boot(MON); ledgerEv(T); T.updateLT();
+  const i = T.GAMES.find(g => g.id === 'hsr').daily.findIndex(t => t.jade);
+  T.togT('hsr', 'daily', i, el(), ev0); T.togT('hsr', 'daily', i, el(), ev0); T.togT('hsr', 'daily', i, el(), ev0);
+  eq(T.getLT().dailyCurrencyBanked.hsr, 60);
+  T.toggleClaim('L1');
+  eq(T.pullsBanked(), 10 + 60 / 160);
+});
+test('L5 claims are part of the backup set', () => {
+  const { T } = boot(MON); eq(T.BACKUP_KEYS.includes(T.CLMK), true);
+});
+test('L6 Next resets list is gone from the Today panel', () => {
+  const { T, els } = boot(MON); T.buildTodayPanel();
+  eq(els.todayPanel.innerHTML.includes('Next resets'), false);
+});
+test('A1 Four Fronts / Sweep: full sweep days in a row', () => {
+  let ls = null;
+  ['2026-11-30', '2026-12-01', '2026-12-02'].forEach((d, k) => {
+    const x = boot(d + 'T18:00:00Z', ls ? carry(ls) : {});
+    x.T.GAMES.forEach(g => g.daily.forEach((_, i) => x.T.setv(g.id, 'daily', i, true)));
+    x.T.updateLT();
+    eq(x.T.getLT().sweepRun.run, k + 1);
+    eq(x.T.ACHIEVEMENTS.find(a => a.id === 's_fourfronts').check(null, x.T.getLT()), true);
+    ls = x.ls;
+  });
+});
+test('A2 The Clock Lost: activity in the last 2h of a live streak', () => {
+  const a = boot('2026-11-30T18:00:00Z'); a.T.togT('hsr', 'daily', 0, el(), ev0);
+  const b = boot('2026-12-02T04:30:00Z', carry(a.ls));   // Dec 1, 22:30 CT
+  b.T.togT('hsr', 'daily', 1, el(), ev0);
+  eq(b.T.getLT().streakSaves, 1);
+  eq(b.T.ACHIEVEMENTS.find(x => x.id === 'o_clock').check(null, b.T.getLT()), true);
+});
+test('A3 Every Patch Closed Clean: run grows only when a patch closes fully claimed', () => {
+  const { T } = boot(MON); ledgerEv(T);
+  const lt0 = T.getLT(); delete lt0._ledgerSeen; T.saveLT(lt0);   // drop the live config's registrations
+  T.updateLT();
+  T.toggleClaim('L1');
+  const z = T.CONFIG.patches.find(p => p.game === 'zzz');
+  z.version = '3.4'; z.ends = '2027-01-12'; T.updateLT();
+  eq(T.getLT().cleanPatchRun, 1, 'ZZZ closed clean;');
+  const h = T.CONFIG.patches.find(p => p.game === 'hsr');
+  h.version = '4.8'; h.ends = '2027-02-01'; T.updateLT();
+  eq(T.getLT().cleanPatchRun, 0, 'HSR free 5★ left unclaimed resets it;');
+});
+test('A4 Resonance Before the Tide: ToA cleared within 3 days of its reset', () => {
+  const { T } = boot(MON);
+  T.CONFIG.cycles.ww_toa.ends = '2026-12-28';          // reset Nov 30
+  T.togCy('ww_toa', el());
+  eq(T.toaEarlyClear(), true);
+  T.CONFIG.cycles.ww_toa.ends = '2026-12-07';          // reset Nov 9 — 21 days in
+  T.setCy('ww_toa', true);
+  eq(T.toaEarlyClear(), false);
+});
+test('A5 Nothing Left on the Table: every missable closing this week claimed', () => {
+  const { T } = boot(MON); ledgerEv(T);
+  eq(T.ledgerWeekClean(), false);
+  T.toggleClaim('L1');
+  eq(T.ledgerWeekClean(), true, 'L2 closes next week, L3 is not a ledger row;');
+});
+test('P1 Pulls outlook adds weekly yield to the version end plus the Ledger', () => {
+  const { T } = boot(MON); ledgerEv(T);
+  T.CONFIG.patches.find(p => p.game === 'hsr').ends = '2026-12-14';   // 14 days
+  const o = T.pullsOutlook('hsr', 1600);
+  const wy = T.CONFIG.weeklyYields.hsr;
+  eq(o.byEnd, Math.floor((1600 + (wy.daily + wy.weekly) * 2) / 160 + T.ledgerUnclaimed('hsr').pulls));
 });
 
 // ── Boot smoke: the full init path runs against the live config ──

@@ -1808,3 +1808,53 @@ body::after {
 .ds-cond { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a3aec4; margin-top: 4px; line-height: 1.45; }
 .ds-ok { color: var(--ok); }
 @media (max-width: 360px) { .ops-panel { flex-direction: column; align-items: stretch; } .op-ring { margin: 0 auto; } }
+
+/* ═══ v5.25 — B+ stage 3: Ledger tab + Pulls outlook ═══ */
+.ledger-view { display: flex; flex-direction: column; gap: 18px; padding-bottom: 12px; }
+.lg-sum { padding: 16px 14px; border-radius: 8px; border: 1px solid rgba(255,179,71,0.35);
+  background: linear-gradient(160deg, rgba(255,179,71,0.12), rgba(14,16,22,0.95) 60%); }
+.lg-sum-l { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--warn); }
+.lg-sum-n { font-family: 'Orbitron', monospace; font-weight: 900; font-size: 40px; color: var(--text-bright); line-height: 1; margin-top: 8px; }
+.lg-sum-n span { font-family: 'Syne', sans-serif; font-weight: 500; font-size: 15px; color: var(--text); }
+.lg-sum-x { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--hsr); margin-top: 6px; }
+.lg-bar { display: flex; gap: 4px; height: 8px; margin-top: 14px; }
+.lg-bar i { display: block; height: 8px; border-radius: 2px; }
+.lg-keys { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.lg-risk { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #ff6b6b; margin-top: 12px; }
+.lg-ghdr { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px 8px; }
+.lg-gt { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-mid); }
+.lg-gt.hot { color: #ff6b6b; } .lg-gt.warn { color: var(--warn); }
+.lg-gn { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-mid); }
+.lg-group { display: flex; flex-direction: column; gap: 8px; }
+.lg-ghdr + .lg-row { margin-top: 0; }
+.lg-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 6px; background: #0e1016; border: 1px solid rgba(255,255,255,0.08); }
+.lg-row.crit { border-color: rgba(255,82,82,0.45); }
+.lg-row.claimed { opacity: 0.6; background: rgba(14,16,22,0.6); }
+.lg-row.claimed .lg-name { text-decoration: line-through; color: #a3aec4; }
+.lg-tag { flex: none; width: 36px; text-align: center; padding: 3px 0; border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.lg-body { flex: 1; min-width: 0; }
+.lg-name { font-size: 15px; font-weight: 600; color: var(--text-bright); line-height: 1.3; }
+.lg-what { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--warn); margin-top: 4px; line-height: 1.4; }
+.lg-when { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-mid); margin-top: 3px; }
+.lg-when.hot { color: #ff6b6b; }
+.lg-btn { flex: none; height: 40px; min-width: 78px; padding: 0 10px; border-radius: 4px; background: transparent; cursor: pointer;
+  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--c); border: 1.5px solid var(--c); }
+.lg-row.claimed .lg-btn { color: var(--ok); border-color: rgba(74,222,128,0.5); }
+.lg-btn:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
+.lg-banked { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border-radius: 8px;
+  border: 1px solid rgba(74,222,128,0.30); background: rgba(74,222,128,0.05); }
+.lg-bk-l { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ok); }
+.lg-bk-s { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a3aec4; margin-top: 4px; }
+.lg-bk-n { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 22px; color: var(--ok); flex: none; }
+.lg-bk-n span { font-size: 12px; font-weight: 500; }
+.lg-foot { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-mid); line-height: 1.5; }
+/* Pulls outlook rows */
+.cc-out { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.cc-out-l { color: var(--text-mid); }
+.cc-out-v { color: var(--text-bright); text-align: right; }
+.cc-out-v em { font-style: normal; display: block; font-size: 11px; }
+.cc-out-v em.ok { color: var(--ok); } .cc-out-v em.no { color: var(--warn); }
+@media (max-width: 700px) { .nav-tab { padding-left: 2px; padding-right: 2px; letter-spacing: 1px; } }

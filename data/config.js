@@ -1,4 +1,4 @@
-// NEXUS v5.24 — CONFIG
+// NEXUS v5.25 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
 // Last verified: 2026-11-30
 // Next review: 2026-12-01 (ZZZ 3.3 ends — 3.4 "The Finality of the Day"
@@ -68,6 +68,17 @@
 //   new window runs to the Nov 27 reset. NEXT RESET convention. DERIVED
 //   from the fixed 14-day cadence (Sep 4 / 18 / Oct 2 / 16 / 30 / Nov 13).
 //   Everything else confirmed unchanged from the 2026-11-12 pass.
+//
+// v5.25 code release (B+ stage 3 — Ledger): CONFIG.version 5.24 -> 5.25.
+//   NEW EVENT FIELDS read by the Ledger tab (patch-day data from now on):
+//   - currency.pulls  — pulls' worth of a free claim (passes/tapes = 1 each).
+//   - currency.amount — premium currency amount (converted at perPull).
+//   - currency.extra  — non-pull extras worth naming ("1 limited 5★").
+//   - claim: true     — a missable reward with no confirmed amount yet.
+//   An event shows in the Ledger if it has pulls, amount, or claim:true.
+//   Rate-up banners are NOT ledger rows (nothing to claim). Set this pass:
+//   ev_zzz_33login pulls 10; ev_hsr_47free pulls 20 + extra; carnival and
+//   ev_ww_38 claim:true (amounts not confirmed — fill in when known).
 //
 // v5.24 code release (B+ redesign stage 2 — top of the tracker):
 //   CONFIG.version 5.23 -> 5.24. No date or event changed.
@@ -177,7 +188,7 @@
 // ═══════════════════════════════════════════════════════════
 
 const CONFIG = {
-  version: '5.24',
+  version: '5.25',
   lastVerified: '2026-11-30',
 
   resetTimes: {
@@ -251,20 +262,20 @@ const CONFIG = {
     { id: 'ev_czn_blazebell',  game: 'czn', tier: 'standard', name: 'Blazebell & Vivian Rate-Up (Phase 2)', ends: '2026-12-02', desc: 'New Justice Controller — AP generation, card draw, healing; pairs with Rossweisse. Vivian is her signature Controller Partner. Nov 11 - Dec 2', currency: { type: 'crystal', amount: 0, note: 'Phase-length banner, closes at the Dec 2 update' } },
     // 1st anniversary "Nightmare Carnival" (adjusted with the Nov 11 patch)
     // plus the two Phase 2 events, all closing at the Dec 2 update.
-    { id: 'ev_czn_carnival',   game: 'czn', tier: 'standard', name: 'Nightmare Carnival / Flames Illuminating Memories', ends: '2026-12-02', desc: '1st-anniversary Nightmare Carnival (Blazebell now a guest manager in Nightmare Dream Park), Rules of Good Order, and the Flames Illuminating Memories story-mission event — all run to Dec 2', currency: { type: 'crystal', amount: 0, note: 'Anniversary rewards — clear mission sets and exchange shop before Dec 2' } },
+    { id: 'ev_czn_carnival',   game: 'czn', tier: 'standard', claim: true, name: 'Nightmare Carnival / Flames Illuminating Memories', ends: '2026-12-02', desc: '1st-anniversary Nightmare Carnival (Blazebell now a guest manager in Nightmare Dream Park), Rules of Good Order, and the Flames Illuminating Memories story-mission event — all run to Dec 2', currency: { type: 'crystal', amount: 0, note: 'Anniversary rewards — clear mission sets and exchange shop before Dec 2' } },
 
     // ── WW ── v3.8 "Lilies in a Dying Dream", Nov 12 - Dec 21.
     // Lahai-Roi Blocks (Nov 19 - Dec 3), Dreamfield Odyssey (Dec 3 - 21),
     // Whither the Wind login (Dec 7 - 21) open later — check in-game.
-    { id: 'ev_ww_38',      game: 'ww',  tier: 'standard', name: 'v3.8 Events — Unwritten Dreams / Bygone Dreams login', ends: '2026-12-21', desc: 'Second Coming of Solaris: Unwritten Dreams, Gifts of Bygone Dreams (7-day login), Gifts of Starpath, Tactical Hologram: Calamity Effigy. Later: Lahai-Roi Blocks Nov 19, Dreamfield Odyssey + Lollo Campaign Dec 3, Whither the Wind Dec 7', currency: { type: 'astrite', amount: 0, note: 'Patch-length; 7-day login can be claimed on any 7 days before Dec 21' } },
+    { id: 'ev_ww_38',      game: 'ww',  tier: 'standard', claim: true, name: 'v3.8 Events — Unwritten Dreams / Bygone Dreams login', ends: '2026-12-21', desc: 'Second Coming of Solaris: Unwritten Dreams, Gifts of Bygone Dreams (7-day login), Gifts of Starpath, Tactical Hologram: Calamity Effigy. Later: Lahai-Roi Blocks Nov 19, Dreamfield Odyssey + Lollo Campaign Dec 3, Whither the Wind Dec 7', currency: { type: 'astrite', amount: 0, note: 'Patch-length; 7-day login can be claimed on any 7 days before Dec 21' } },
 
     // ── HSR ── v4.7 "Now, Lay Laughter to All Stars": NA Nov 10.
     // Free claims all share one window, ending Dec 23 05:59 UTC+8 =
     // Dec 22 21:59 UTC (HoYoverse Opening Gifts notice via Timesaver).
-    { id: 'ev_hsr_47free', game: 'hsr', tier: 'critical', name: 'v4.7 Free Limited 5★ — Acheron / Imbibitor Lunae / Jing Yuan', ends: '2026-12-22', desc: 'Log in to claim ONE free limited 5★ (Acheron, Dan Heng • Imbibitor Lunae, or Jing Yuan) + a free Affinitive Eidolon for the same three, a Golden Companion Spirit, and 20 Star Rail Special Passes', currency: { type: 'jade', amount: 0, note: 'Closes Dec 23 05:59 UTC+8 (Dec 22 evening NA) — highest-value claim of the patch' } },
+    { id: 'ev_hsr_47free', game: 'hsr', tier: 'critical', name: 'v4.7 Free Limited 5★ — Acheron / Imbibitor Lunae / Jing Yuan', ends: '2026-12-22', desc: 'Log in to claim ONE free limited 5★ (Acheron, Dan Heng • Imbibitor Lunae, or Jing Yuan) + a free Affinitive Eidolon for the same three, a Golden Companion Spirit, and 20 Star Rail Special Passes', currency: { type: 'jade', amount: 0, pulls: 20, extra: '1 limited 5★', note: 'Closes Dec 23 05:59 UTC+8 (Dec 22 evening NA) — highest-value claim of the patch' } },
 
     // ── ZZZ ── v3.3 "Journey to the Sky", ends Dec 1 Americas.
-    { id: 'ev_zzz_33login', game: 'zzz', tier: 'critical', name: 'v3.3 Check-ins — 10 Master Tapes + 10 Boopons', ends: '2026-12-01', desc: 'All-New Program: log in any 7 days for 10 Encrypted Master Tapes. "En-Nah" Into Your Lap (from Nov 11): any 7 days for 10 Boopons. Both end Dec 1 03:59 server', currency: { type: 'polychrome', amount: 0, note: '10 free limited pulls — 7 logins needed, do not leave it to the last week' } },
+    { id: 'ev_zzz_33login', game: 'zzz', tier: 'critical', name: 'v3.3 Check-ins — 10 Master Tapes + 10 Boopons', ends: '2026-12-01', desc: 'All-New Program: log in any 7 days for 10 Encrypted Master Tapes. "En-Nah" Into Your Lap (from Nov 11): any 7 days for 10 Boopons. Both end Dec 1 03:59 server', currency: { type: 'polychrome', amount: 0, pulls: 10, note: '10 free limited pulls — 7 logins needed, do not leave it to the last week' } },
   ],
 
   pulls: {

@@ -520,6 +520,7 @@ pinInit();
     <div class="nav-tab active" role="tab" tabindex="0" aria-selected="true"  onclick="switchView('tracker',this)"><span class="nt-long">Mission Tracker</span><span class="nt-short">Track</span></div>
     <div class="nav-tab"        role="tab" tabindex="0" aria-selected="false" onclick="switchView('calendar',this)"><span class="nt-long">Weekly Planner</span><span class="nt-short">Plan</span></div>
     <div class="nav-tab"        role="tab" tabindex="0" aria-selected="false" onclick="switchView('currency',this)"><span class="nt-long">Currency</span><span class="nt-short">Pulls</span></div>
+    <div class="nav-tab"        role="tab" tabindex="0" aria-selected="false" onclick="switchView('ledger',this)"><span class="nt-long">Ledger</span><span class="nt-short">Ledger</span></div>
     <div class="nav-tab" id="achTab" role="tab" tabindex="0" aria-selected="false" onclick="switchView('achievements',this)"><span class="nt-long">Achievements</span><span class="nt-short">Record</span></div>
   </nav>
 
@@ -581,6 +582,16 @@ pinInit();
       <span class="currency-terminal-sub">Enter current balance to track pulls &amp; pity</span>
     </div>
     <div id="currencySection" class="currency-section"></div>
+  </div>
+
+  <!-- LEDGER (v5.25) — missable currency by closing date -->
+  <div class="view" id="view-ledger">
+    <div style="height:16px"></div>
+    <div class="currency-terminal-hdr">
+      <span class="currency-terminal-label">Ledger</span>
+      <span class="currency-terminal-sub">Missable currency, soonest first</span>
+    </div>
+    <div id="ledgerView" class="ledger-view"></div>
   </div>
 
   <!-- ACHIEVEMENTS -->
