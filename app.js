@@ -1,7 +1,21 @@
-// ═══════════════════════════════════════════════════════════
-// NEXUS v5.24 — APP.JS
+// ═══════════════════════════════════════════════════════════//
+// NEXUS v5.25 — APP.JS
 // All application logic and state management. localStorage only.
 // GitHub: emeraldsimu-arch/czn-ops-theory
+// Changes from v5.24 — B+ redesign, stage 3 (Ledger + achievements):
+//   - LEDGER TAB (buildLedger): missable currency by closing date — ledger
+//     events from config (currency.pulls / currency.amount / claim:true)
+//     and today's paid dailies (claiming one ticks the daily). Unclaimed
+//     pulls' worth, per-game bar, 48h risk line, lifetime banked.
+//   - Claims store CLMK (backed up). toggleClaim() owns it; recordClaim()
+//     owns ledgerClaims / claimPullsBanked / _claimCounted (counted once).
+//   - updateLT() also owns dailyCurrencyBanked (paid tasks, counted once with
+//     the task), sweepRun, _ledgerSeen, _patchSeen, cleanPatchRun.
+//     recordActivity() owns streakSaves.
+//   - Ten new achievements (achievements.js); next-unlock progress for them.
+//   - PULLS: each game shows what's waiting in the Ledger and an estimate of
+//     pulls by the version end vs. the guarantee (pullsOutlook).
+//   - "Next resets" list removed from the Today panel (the strip replaces it).
 // Changes from v5.23 — B+ redesign, stage 2 (top of the tracker):
 //   - Operator panel (buildOpsPanel): sortie ring of today's dailies per
 //     game, streak in the centre, streak status (secured / holds until
@@ -380,11 +394,97 @@ function recordActivity() {
   const s = readStreak();
   const today = localISO();
   if (s.last === today) return s.count;
+  // v5.25: a streak kept alive in its final 2 hours (the red alert) is a
+  // save. recordActivity() owns lt.streakSaves (HANDOFF §8).
+  const mid = new Date(); mid.setHours(24, 0, 0, 0);
+  if (s.last === yesterdayISO() && s.count > 0 && (mid - new Date()) < 2 * 3600000) {
+    const lt = getLT(); lt.streakSaves = (lt.streakSaves || 0) + 1; saveLT(lt);
+  }
   s.count = s.last === yesterdayISO() ? s.count + 1 : 1;
   s.last  = today;
   try { localStorage.setItem(STRK, JSON.stringify(s)); } catch {}
   return s.count;
 }
+// ── LEDGER CLAIMS (v5.25) ──
+// Missable currency the Operator marks as claimed. Ledger rows come from
+// CONFIG.events that carry a claim (currency.pulls / currency.amount > 0,
+// or claim: true) plus today's paid dailies (claiming one ticks the daily —
+// the task state stays the single source of truth for dailies).
+// Store: CLMK = { [eventId]: { claimed, date, g, ends, pulls } }.
+// Owner: toggleClaim(). Lifetime: recordClaim() owns ledgerClaims,
+// claimPullsBanked and the _claimCounted latch (HANDOFF §8).
+const CLMK = 'nexus_v53_claims';
+const getClaims  = () => { try { return JSON.parse(localStorage.getItem(CLMK) || '{}'); } catch { return {}; } };
+const saveClaims = o => { try { localStorage.setItem(CLMK, JSON.stringify(o)); } catch {} };
+function eventPulls(e) {
+  const c = e.currency || {};
+  if (c.pulls) return c.pulls;
+  const per = CONFIG.pulls?.[e.game]?.perPull || 160;
+  return c.amount ? c.amount / per : 0;
+}
+function isLedgerEvent(e) { const c = e.currency || {}; return !!(c.pulls > 0 || c.amount > 0 || e.claim === true); }
+function ledgerEvents() {
+  return (CONFIG.events || []).filter(isLedgerEvent).map(e => ({ ...e, d: daysUntil(e.ends), pulls: eventPulls(e) }))
+    .filter(e => e.d !== null && e.d >= 0);
+}
+function recordClaim(id, pulls) {
+  const lt = getLT();
+  if (!lt._claimCounted) lt._claimCounted = {};
+  if (lt._claimCounted[id]) return;
+  lt._claimCounted[id] = 1;
+  lt.ledgerClaims = (lt.ledgerClaims || 0) + 1;
+  lt.claimPullsBanked = (lt.claimPullsBanked || 0) + (pulls || 0);
+  saveLT(lt);
+}
+function toggleClaim(id) {
+  const e = (CONFIG.events || []).find(x => x.id === id);
+  if (!e) return;
+  const cl = getClaims();
+  const now = !cl[id]?.claimed;
+  cl[id] = { claimed: now, date: localISO(), g: e.game, ends: e.ends, pulls: eventPulls(e) };
+  saveClaims(cl);
+  if (now) { recordClaim(id, eventPulls(e)); recordActivity(); }
+  buildLedger(); updateGlobals(); checkAllAchievements(); updateLT();
+  if (document.getElementById('view-currency')?.classList.contains('active')) buildCurrencySection();
+}
+// Lifetime pulls' worth banked: ledger claims + currency from paid tasks.
+function pullsBanked(lt) {
+  lt = lt || getLT();
+  const dc = lt.dailyCurrencyBanked || {};
+  const fromTasks = Object.keys(dc).reduce((n, g) => n + (dc[g] || 0) / (CONFIG.pulls?.[g]?.perPull || 160), 0);
+  return (lt.claimPullsBanked || 0) + fromTasks;
+}
+// Unclaimed pulls' worth for one game (or all): live ledger events + today's
+// unticked paid dailies.
+function ledgerUnclaimed(gid) {
+  const cl = getClaims(), all = ld();
+  let pulls = 0; const extras = [];
+  ledgerEvents().filter(e => !gid || e.game === gid).forEach(e => {
+    if (cl[e.id]?.claimed) return;
+    pulls += e.pulls; if (e.currency?.extra) extras.push(e.currency.extra);
+  });
+  GAMES.filter(g => !gid || g.id === gid).forEach(g => g.daily.forEach((t, i) => {
+    if (t.jade && !getv(null, g.id, 'daily', i, all)) pulls += t.jade / (CONFIG.pulls?.[g.id]?.perPull || 160);
+  }));
+  return { pulls, extras };
+}
+// o_table: every ledger event closing in the current week is claimed.
+function ledgerWeekClean() {
+  const from = weekAnchorISO(); const toD = parseDay(from); toD.setDate(toD.getDate() + 6); const to = localISO(toD);
+  const cl = getClaims();
+  const items = (CONFIG.events || []).filter(isLedgerEvent).filter(e => e.ends >= from && e.ends <= to);
+  return items.length > 0 && items.every(e => cl[e.id]?.claimed);
+}
+// o_tide: Tower of Adversity cleared within 3 days of its reset. The start
+// is DERIVED from the fixed 28-day cadence (ends - 28 days).
+function toaEarlyClear() {
+  if (!getCy('ww_toa')) return false;
+  const e = ld().CY_ww_toa, end = parseDay(CONFIG.cycles.ww_toa?.ends), clr = parseDay(e?.date);
+  if (!end || !clr) return false;
+  const start = new Date(end); start.setDate(start.getDate() - 28);
+  return Math.round((clr - start) / 86400000) <= 3;
+}
+
 // Previous Monday-anchored week key: 'W2026-11-30' -> 'W2026-11-23'.
 function prevWeekKey(key) {
   const d = new Date(key.slice(1) + 'T00:00:00Z');
@@ -779,12 +879,10 @@ function buildTodayPanel() {
     });
   }
   html += '</div>';
-  // v5.21 (D5): Endgame Alerts live inside the Today panel instead of a
-  // separate five-card block above the game cards.
-  html += `<div class="today-alerts"><div class="today-alerts-hdr">Next resets</div><div class="urg-row" id="urgRow"></div></div>`;
+  // v5.25: the "Next resets" list (v5.21 D5) is gone — the threat horizon
+  // strip above shows the same deadlines by day (Operator decision).
   html += '</div>';
   document.getElementById('todayPanel').innerHTML = html;
-  buildUrgency();
 }
 
 // ── DISPATCH BAR ──
@@ -860,6 +958,10 @@ const ACH_PROGRESS = {
   v_memory:   lt => [lt.hsrLifetimeCycleClears || 0, 6],
   v_proxy:    () => [gamePct(GAMES.find(g => g.id === 'zzz')), 100],
   v_season:   lt => [dispatchesDone(null, lt), 10],
+  o_clock:    lt => [lt.streakSaves || 0, 1],
+  v_vault:    lt => [Math.floor(pullsBanked(lt)), 100],
+  v_sweep:    lt => [lt.sweepRun?.day === localISO() || lt.sweepRun?.day === yesterdayISO() ? lt.sweepRun.run : 0, 14],
+  v_patches:  lt => [lt.cleanPatchRun || 0, 3],
 };
 function nextUnlock(lt) {
   lt = lt || getLT();
@@ -978,53 +1080,68 @@ function buildHorizon() {
 }
 function selectHorizonDay(i) { _hzSel = i; buildHorizon(); }
 
+// ═══ v5.25 — LEDGER TAB ═══
+const fmtPulls = n => (Math.round(n * 10) / 10).toString().replace(/\.0$/, '');
+function claimDaily(gid, idx) {
+  setv(gid, 'daily', idx, !getv(null, gid, 'daily', idx));
+  if (getv(null, gid, 'daily', idx)) recordActivity();
+  afterChange(gid); buildLedger();
+}
+function buildLedger() {
+  const el = document.getElementById('ledgerView');
+  if (!el) return;
+  const cl = getClaims(), all = ld();
+  const short = gid => GAMES.find(g => g.id === gid)?.short || gid.toUpperCase();
+  const row = r => `<div class="lg-row${r.claimed ? ' claimed' : ''}${r.crit && !r.claimed ? ' crit' : ''}" style="--c:var(--${r.g})">
+      <span class="lg-tag">${short(r.g)}</span>
+      <div class="lg-body"><div class="lg-name">${r.name}</div><div class="lg-what">${r.what}</div><div class="lg-when${r.crit && !r.claimed ? ' hot' : ''}">${r.when}</div></div>
+      <button type="button" class="lg-btn" aria-pressed="${r.claimed}" onclick="${r.act}">${r.claimed ? 'Claimed' : 'Claim'}</button>
+    </div>`;
+  const evRow = e => {
+    const c = e.currency || {};
+    const what = e.pulls > 0 ? `≈${fmtPulls(e.pulls)} pulls${c.extra ? ' + ' + c.extra : ''}` : (c.note || 'Amount not in data yet');
+    return { g: e.game, name: e.name, what, crit: e.tier === 'critical',
+      when: e.d === 0 ? 'Closes today' : e.d === 1 ? 'Closes tomorrow' : `Closes in ${e.d} days`,
+      claimed: !!cl[e.id]?.claimed, act: `toggleClaim('${e.id}')` };
+  };
+  const evs = ledgerEvents().sort((a, b) => a.d - b.d);
+  const soon = evs.filter(e => e.d <= 3).map(evRow), later = evs.filter(e => e.d > 3).map(evRow);
+  const today = [];
+  GAMES.forEach(g => g.daily.forEach((t, i) => {
+    if (!t.jade) return;
+    const done = getv(null, g.id, 'daily', i, all);
+    today.push({ g: g.id, name: t.t.split(' — ')[0].split(' (')[0], what: `${t.jade} ${currencyShort(g.id)}`, crit: false,
+      when: `Resets ${String(CONFIG.resetTimes[g.id]?.dailyUTC ?? 0).padStart(2, '0')}:00 UTC`, claimed: done, act: `claimDaily('${g.id}',${i})` });
+  }));
+  const u = ledgerUnclaimed();
+  const per = GAMES.map(g => ({ g, v: ledgerUnclaimed(g.id).pulls }));
+  const tot = per.reduce((n, x) => n + x.v, 0) || 1;
+  const riskEv = evs.filter(e => e.d <= 2 && !cl[e.id]?.claimed);
+  const risk = riskEv.reduce((n, e) => n + e.pulls, 0);
+  const lt = getLT();
+  const group = (title, cls, rows) => rows.length ? `<div class="lg-group"><div class="lg-ghdr"><span class="lg-gt ${cls}">${title}</span><span class="lg-gn">${rows.filter(r => !r.claimed).length} open</span></div>${rows.map(row).join('')}</div>` : '';
+  el.innerHTML = `<section class="lg-sum" aria-label="Unclaimed summary">
+      <div class="lg-sum-l">Unclaimed before it expires</div>
+      <div class="lg-sum-n">≈${Math.round(u.pulls)}<span> pulls' worth</span></div>
+      ${u.extras.length ? `<div class="lg-sum-x">+ ${u.extras.join(' · ')}</div>` : ''}
+      <div class="lg-bar" aria-hidden="true">${per.map(x => `<i style="flex:${Math.max(x.v / tot, 0.02)};background:var(--${x.g.id});opacity:${x.v ? 1 : 0.2}"></i>`).join('')}</div>
+      <div class="lg-keys">${per.map(x => `<span style="color:var(--${x.g.id})">${x.g.short} ≈${fmtPulls(x.v)}</span>`).join('')}</div>
+      <div class="lg-risk">${riskEv.length ? `${riskEv.length} missable${riskEv.length === 1 ? '' : 's'} close${riskEv.length === 1 ? 's' : ''} in the next 48 hours${risk ? ` — ≈${fmtPulls(risk)} pulls` : ''}` : 'Nothing closes in the next 48 hours'}</div>
+    </section>
+    ${group('Closing within 3 days', 'hot', soon)}
+    ${group('Today — resets at each daily cutoff', 'warn', today)}
+    ${group('This patch', '', later)}
+    <div class="lg-banked"><div><div class="lg-bk-l">Banked through NEXUS</div><div class="lg-bk-s">${lt.ledgerClaims || 0} claim${(lt.ledgerClaims || 0) === 1 ? '' : 's'} · paid tasks since v5.25</div></div><div class="lg-bk-n">≈${Math.floor(pullsBanked(lt))}<span> pulls</span></div></div>
+    <div class="lg-foot">Amounts come from the data file. Rows without an amount still count as missables — claim them in-game, then here.</div>`;
+}
+
+
 // ── URGENCY (Endgame Alerts) ──
 // v5.21: renders into #urgRow inside the Today panel (buildTodayPanel calls
 // this after building the panel). Skips cycles already shown as a Today
 // priority line; marks ≤2 days with ⚠ so urgency isn't colour-only (D8).
 let _todayCycleKeys = new Set();
-function buildUrgency() {
-  const row = document.getElementById('urgRow');
-  if (!row) return;
-  const lt    = getLT();
-  const isFirstLoad = (lt.totalTasksCompleted || 0) === 0;
-  const urgencyThreshold = isFirstLoad ? 14 : 999;
-
-  const allItems = [];
-  GAMES.forEach(g => {
-    g.endgameModes.forEach(m => {
-      if (!getCy(m.cycleKey) && isCycleOpen(m.cycleKey) && !_todayCycleKeys.has(m.cycleKey)) {
-        const d = daysUntilCycleEnds(m.cycleKey);
-        if (isFirstLoad && d !== null && d > urgencyThreshold) return;
-        allItems.push({ game: g, mode: m, days: d });
-      }
-    });
-  });
-
-  allItems.sort((a, b) => {
-    if (a.days === null && b.days === null) return 0;
-    if (a.days === null) return 1;
-    if (b.days === null) return -1;
-    return a.days - b.days;
-  });
-
-  const top = allItems.slice(0, 5);
-  let html = '';
-  top.forEach(({ game: g, mode: m, days: d }) => {
-    const cls = d !== null && d <= 2 ? '' : 'warn';
-    const txt = d === null ? 'Weekly' : (d <= 2 ? '⚠ ' : '') + (d <= 0 ? 'Today' : d + 'd left');
-    html += `<div class="urg-card ${cls}">
-      <div class="udot"></div>
-      <div class="ubody"><div class="ugame">${g.short}</div><div class="umode">${m.name}</div></div>
-      <div class="udays">${txt}</div>
-    </div>`;
-  });
-
-  if (!top.length) {
-    html = `<div class="urg-card clear"><div class="udot"></div><div class="ubody"><div class="ugame">Status</div><div class="umode">All cycle modes cleared</div></div><div class="udays" style="color:var(--ok)">✓ CLEAR</div></div>`;
-  }
-  row.innerHTML = html;
-}
+// buildUrgency() removed in v5.25 (Next resets list retired).
 
 // ── PATCH LABEL / DEADLINE RESOLVERS ──
 // v5.15: game cards previously read hardcoded patch/deadline fields
@@ -1836,6 +1953,7 @@ function buildCurrencySection() {
       </div>
       ${guarToggle}
       ${projHTML}
+      ${pullsOutlookHTML(g, balance, proj)}
       <div class="cc-earned">
         <span class="cc-earned-label">Earned from tasks this week</span>
         <span class="cc-earned-val">+${earnedSoFar} ${pull.currencyShort}</span>
@@ -1849,6 +1967,28 @@ function buildCurrencySection() {
   });
   html += '</div>';
   document.getElementById('currencySection').innerHTML = html;
+}
+
+// v5.25: what's waiting in the Ledger and where the balance lands by the
+// end of the current version (balance + weekly yield × weeks left + unclaimed
+// ledger pulls). An estimate — yields are the config averages.
+function pullsOutlook(gid, balance) {
+  const pull = CONFIG.pulls[gid], wy = CONFIG.weeklyYields[gid];
+  const patch = CONFIG.patches.find(p => p.game === gid);
+  const days = patch ? daysUntil(patch.ends) : null;
+  const waiting = ledgerUnclaimed(gid).pulls;
+  if (!pull || days === null || days < 0) return { waiting, byEnd: null };
+  const income = ((wy?.daily || 0) + (wy?.weekly || 0)) * days / 7;
+  return { waiting, days, ends: patch.ends, byEnd: Math.floor((balance + income) / pull.perPull + waiting) };
+}
+function pullsOutlookHTML(g, balance, proj) {
+  const o = pullsOutlook(g.id, balance);
+  const endTxt = o.byEnd === null ? '' : (() => {
+    const d = parseDay(o.ends); const lbl = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : o.ends;
+    const ok = proj && o.byEnd >= proj.pullsToGuarantee;
+    return `<div class="cc-out"><span class="cc-out-l">By version end (${lbl})</span><span class="cc-out-v">≈${o.byEnd} pulls${proj ? ` <em class="${ok ? 'ok' : 'no'}">${ok ? '✓ covers guarantee' : `${proj.pullsToGuarantee - o.byEnd} short of guarantee`}</em>` : ''}</span></div>`;
+  })();
+  return `<div class="cc-out"><span class="cc-out-l">Waiting in the Ledger</span><span class="cc-out-v" style="color:var(--warn)">+${fmtPulls(o.waiting)} pulls</span></div>${endTxt}`;
 }
 
 function calcEarned(gid, s) {
@@ -1931,7 +2071,13 @@ function updateLT() {
     ticked.forEach(id => { seen[id] = 1; });
   } else {
     ticked.forEach(id => {
-      if (!seen[id]) { seen[id] = 1; lt.totalTasksCompleted = (lt.totalTasksCompleted || 0) + 1; }
+      if (!seen[id]) {
+        seen[id] = 1; lt.totalTasksCompleted = (lt.totalTasksCompleted || 0) + 1;
+        // v5.25: currency from paid tasks, counted once with the task.
+        const [, gid, kind, idx] = id.split('|');
+        const t = GAMES.find(x => x.id === gid)?.[kind === 'd' ? 'daily' : 'weekly']?.[+idx];
+        if (t?.jade) { if (!lt.dailyCurrencyBanked) lt.dailyCurrencyBanked = {}; lt.dailyCurrencyBanked[gid] = (lt.dailyCurrencyBanked[gid] || 0) + t.jade; }
+      }
     });
   }
   Object.keys(seen).forEach(id => { if (!liveKeys.has(id.split('|')[0])) delete seen[id]; });
@@ -1964,6 +2110,30 @@ function updateLT() {
       lt.tacetRun = { week: cur, run: tr.week === prevWeekKey(cur) ? tr.run + 1 : 1 };
     }
   }
+
+  // v5.25: full-sweep run — consecutive local days with every game's
+  // dailies done (v_sweep). Owned here.
+  if (GAMES.every(g => allDaily(g.id))) {
+    const today = localISO(), sr = lt.sweepRun || { day: '', run: 0 };
+    if (sr.day !== today) lt.sweepRun = { day: today, run: sr.day === yesterdayISO() ? sr.run + 1 : 1 };
+  }
+  // v5.25: patches closed clean (v_patches). Ledger events are registered
+  // while live (_ledgerSeen); when a game's patch version changes, the old
+  // patch's registered items are checked against the claims store. A patch
+  // with nothing to claim leaves the run alone. Owned here.
+  if (!lt._ledgerSeen) lt._ledgerSeen = {};
+  ledgerEvents().forEach(e => { lt._ledgerSeen[e.id] = { g: e.game, ends: e.ends }; });
+  if (!lt._patchSeen) lt._patchSeen = {};
+  const claims = getClaims();
+  CONFIG.patches.forEach(p => {
+    const prev = lt._patchSeen[p.game];
+    if (prev && prev.version !== p.version) {
+      const items = Object.keys(lt._ledgerSeen).filter(id => lt._ledgerSeen[id].g === p.game && lt._ledgerSeen[id].ends <= prev.ends);
+      if (items.length) lt.cleanPatchRun = items.every(id => claims[id]?.claimed) ? (lt.cleanPatchRun || 0) + 1 : 0;
+      items.forEach(id => delete lt._ledgerSeen[id]);
+    }
+    lt._patchSeen[p.game] = { version: p.version, ends: p.ends };
+  });
 
   lt.hasNote = !!(localStorage.getItem(NK)?.length > 3 || localStorage.getItem(QNK)?.length > 3);
   saveLT(lt);
@@ -2005,7 +2175,7 @@ function initSyncStatus() {
 // for divergent lifetime stats would be guesswork.
 
 const BACKUP_KEYS = [
-  SK, LTK, NK, CNK, QNK, STRK, PREVWK, CURK, PITYK, GUARK, FDK, COLK,
+  SK, LTK, NK, CNK, QNK, STRK, PREVWK, CURK, PITYK, GUARK, FDK, COLK, CLMK,
 ];
 const BACKUP_FORMAT = 1;
 
@@ -2714,6 +2884,7 @@ function switchView(id, el) {
   }
   if (id === 'achievements') renderAchievements();
   if (id === 'currency')     buildCurrencySection();
+  if (id === 'ledger')       buildLedger();
 }
 
 // ── NOTE SAVES ──
