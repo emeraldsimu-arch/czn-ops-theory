@@ -1,7 +1,12 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.22 — ACHIEVEMENTS
+// NEXUS v5.25 — ACHIEVEMENTS
 // SIGNAL → OPERATIVE → VANGUARD → PHANTOM
 // Weekly Dispatches (reset with week key)
+// Changes in v5.25: ten new achievements (3 SIGNAL, 4 OPERATIVE,
+//   3 VANGUARD) — names from the Operator-approved naming pass. Their
+//   helpers (pullsBanked, ledgerWeekClean, toaEarlyClear) and tracked fields
+//   (ledgerClaims, streakSaves, sweepRun, cleanPatchRun) live in app.js.
+//   PHANTOM additions on hold (Operator decision).
 // Changes from v5.15 (v5.22 tracking-integrity release):
 //   - o_event "The Window Did Not Close" now checks what its flavor says:
 //     an event task completed while that game's critical event is in its
@@ -111,6 +116,25 @@ const ACHIEVEMENTS = [
     flavor: 'Presence verified. Operator status: active.',
     check: (ws, lt) => dispatchesDone(ws, lt) >= 5,
   },
+  // v5.25 additions (Operator-approved names, 2026-11-30)
+  {
+    id: 's_claim', tier: 'signal', game: 'ALL', icon: '🧾',
+    name: "The First Thing You Didn't Lose",
+    flavor: 'It was going to expire quietly. Now it has your name on it.',
+    check: (ws, lt) => (lt.ledgerClaims || 0) >= 1,
+  },
+  {
+    id: 's_fourfronts', tier: 'signal', game: 'ALL', icon: '🌅',
+    name: 'Four Fronts, One Morning',
+    flavor: 'The Nightmare, Solaris, the Express and New Eridu — all answered before the day got away.',
+    check: (ws, lt) => GAMES.every(g => allDaily(g.id, ws)),
+  },
+  {
+    id: 's_hollow', tier: 'signal', game: 'ZZZ', icon: '🕳️',
+    name: 'Into the Hollow, Home by Dinner',
+    flavor: 'Shiyu or Deadly Assault, cleared. The Proxy still made it back before the shop closed.',
+    check: (ws, lt) => getCy('zzz_shiyu') || getCy('zzz_deadly'),
+  },
 
   // ─────────── OPERATIVE ───────────
   {
@@ -172,6 +196,33 @@ const ACHIEVEMENTS = [
     flavor: "Two of WW's hardest modes in the same rotation.",
     check: (ws, lt) => wwEndgameDone(),
   },
+  // v5.25 additions
+  {
+    id: 'o_clock', tier: 'operative', game: 'ALL', icon: '⏱️',
+    name: 'The Clock Lost',
+    flavor: 'Under two hours left on the streak. You cleared something anyway.',
+    check: (ws, lt) => (lt.streakSaves || 0) >= 1,
+  },
+  {
+    id: 'o_table', tier: 'operative', game: 'ALL', icon: '🗃️',
+    name: 'Nothing Left on the Table',
+    flavor: 'Every missable that closed this week was claimed before it went.',
+    check: (ws, lt) => ledgerWeekClean(),
+  },
+  {
+    id: 'o_critnode', tier: 'operative', game: 'ZZZ', icon: '🛡️',
+    name: 'Critical Node, Held',
+    flavor: 'Shiyu Defense and Deadly Assault, both cleared in the same window.',
+    check: (ws, lt) => getCy('zzz_shiyu') && getCy('zzz_deadly'),
+  },
+  {
+    // Cleared within 3 days of the Tower's reset. The reset day is DERIVED
+    // from the 28-day cadence (ends - 28) — see toaEarlyClear() in app.js.
+    id: 'o_tide', tier: 'operative', game: 'WW', icon: '🌊',
+    name: 'Resonance Before the Tide',
+    flavor: 'The Tower reset. Three days later it was already behind you.',
+    check: (ws, lt) => toaEarlyClear(),
+  },
 
   // ─────────── VANGUARD ───────────
   {
@@ -230,6 +281,25 @@ const ACHIEVEMENTS = [
     name: 'Nothing Left in the Outbox',
     flavor: 'The window opened. You were already through it.',
     check: (ws, lt) => dispatchesDone(ws, lt) >= 10,
+  },
+  // v5.25 additions
+  {
+    id: 'v_vault', tier: 'vanguard', game: 'ALL', icon: '🏦',
+    name: 'A Hundred Pulls in the Vault',
+    flavor: "A hundred pulls' worth, claimed and banked through NEXUS. None of it left to expire.",
+    check: (ws, lt) => pullsBanked(lt) >= 100,
+  },
+  {
+    id: 'v_sweep', tier: 'vanguard', game: 'ALL', icon: '🧹',
+    name: 'The Sweep That Never Skipped',
+    flavor: 'Fourteen days running, every front cleared its dailies. Not one morning missed.',
+    check: (ws, lt) => (lt.sweepRun?.run || 0) >= 14,
+  },
+  {
+    id: 'v_patches', tier: 'vanguard', game: 'ALL', icon: '📦',
+    name: 'Every Patch Closed Clean',
+    flavor: 'Three versions in a row closed with nothing unclaimed behind them.',
+    check: (ws, lt) => (lt.cleanPatchRun || 0) >= 3,
   },
 
   // ─────────── PHANTOM ───────────
