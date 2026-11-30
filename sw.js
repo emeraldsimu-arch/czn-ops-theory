@@ -1,5 +1,7 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.24 — SERVICE WORKER
+// NEXUS v5.25 — SERVICE WORKER
+// v5.25: CACHE_NAME nexus-v524-static → nexus-v525-static (Ledger tab —
+//   index.html, app.js, style.css changed). No fetch-logic changes.
 // v5.24: CACHE_NAME nexus-v523-static → nexus-v524-static (index.html,
 //   app.js, style.css changed — B+ stage 2). No fetch-logic changes.
 // Stale-while-revalidate for the app shell; NETWORK-FIRST for data/
@@ -43,7 +45,7 @@
 //   - fetch: opaque/error responses no longer poison the cache
 // ═══════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'nexus-v524-static';
+const CACHE_NAME = 'nexus-v525-static';
 
 const ASSETS = [
   '/czn-ops-theory/',
