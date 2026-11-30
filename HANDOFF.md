@@ -2,7 +2,7 @@
 
 **For:** Fresh Claude instance taking over development
 **Date:** November 12, 2026
-**Current version:** v5.24
+**Current version:** v5.25
 **Live:** https://emeraldsimu-arch.github.io/czn-ops-theory/
 
 ---
@@ -195,6 +195,12 @@ Achievement `check()` calls run inside a `try {} catch {}` that swallows errors 
 | `currentStreak` / `longestStreak` | `updateLT()` ONLY | Copies `getStreak()` on every tap and at init (one-time zeroing by `migrateV522()`) |
 | `tacetRun` | `updateLT()` ONLY | WW Tacet Discord weekly seen done — `{ week: wk('ww'), run }`, run continues only from the immediately previous week (v5.22) |
 | `_v522StreakReset` | `migrateV522()` ONLY | One-time flag — streak started fresh at v5.22 (Operator decision) |
+| Ledger claims (`nexus_v53_claims`) | **`toggleClaim()` ONLY** | User tap on a Ledger event row — `{ [eventId]: { claimed, date, g, ends, pulls } }`, backed up (v5.25) |
+| `ledgerClaims` / `claimPullsBanked` / `_claimCounted` | **`recordClaim()` ONLY** | First claim of each event id (latched — untick/re-tick does not re-count) |
+| `dailyCurrencyBanked` | `updateLT()` ONLY | A paid task (`jade` > 0) first seen ticked — same latch as `totalTasksCompleted` |
+| `sweepRun` | `updateLT()` ONLY | Every game's dailies done — `{ day: localISO, run }`, continues from yesterday only |
+| `_ledgerSeen` / `_patchSeen` / `cleanPatchRun` | `updateLT()` ONLY | Live ledger events registered; on a patch version change, its items are checked against claims |
+| `streakSaves` | `recordActivity()` ONLY | Activity in the final 2h of a live streak |
 | `_ltSeenTasks` | `updateLT()` ONLY | Per-task "already counted" latch (v5.20) |
 | `_cyCounted` | `recordCycleClear()` ONLY | Per-cycle-instance "already counted" latch (v5.20) |
 | Card collapse prefs (`nexus_v53_col`) | `togCol()` ONLY | User tap |
@@ -452,6 +458,8 @@ Resolved in v5.21: events panel, tap targets, type floor, bottom tab bar, alerts
 
 ## 21. VERSION HISTORY — RECENT
 
+**v5.25 — B+ redesign, stage 3: Ledger + achievements.** New **Ledger** tab (`buildLedger()`): missable currency by closing date — config events carrying `currency.pulls` / `currency.amount` / `claim: true` (new patch-day fields, see config.js header) plus today's paid dailies (claiming ticks the daily). Unclaimed pulls' worth with per-game bar, 48h risk line, lifetime banked. Claims store `nexus_v53_claims` (backed up). Ten new achievements (3 SIGNAL / 4 OPERATIVE / 3 VANGUARD) with their tracked fields (see §8). Pulls tab: "Waiting in the Ledger" and an estimate of pulls by the version end vs. the guarantee (`pullsOutlook()`). "Next resets" list removed from the Today panel (the strip replaces it). SW cache `nexus-v525-static`.
+
 **v5.24 — B+ redesign, stage 2: top of the tracker.** Operator panel (`buildOpsPanel()`): sortie ring of today's dailies per game with the streak in the centre, streak status (secured / holds until local midnight / at risk under 2h), Week %, and the next unlock (`nextUnlock()` over `ACH_PROGRESS`, SIGNAL–VANGUARD only). Threat horizon (`buildHorizon()`): 14-day strip of patch ends, open cycles and events, tap a day for its list, "Beyond" for the next critical past 14 days. "Still on the table today" line. Dispatch shelf (hexes, earned = lit) replaces the dispatch bar; header progress bar removed. No new stored fields. SW cache `nexus-v524-static`.
 
 **v5.23 — B+ redesign, stage 1: cards + legibility.** Approved mockups (project doc `claude/v5.22-redesign-plan.md`, canvas "NEXUS Redesign Mockups"). Cards: original SVG art plates (`CARD_ART`), motif-as-meter (CZN slashes / WW waveform / HSR rail / ZZZ scan bars), deadline chip, Next objective + Clear (`nextObjective()` / `clearNext()`), Spiral attempts as one diamond row, per-game card shapes, no idle breathing. Legibility: `--text-dim` #7383a0, 10px labels → 11px. Every completion path ends in `afterChange(gid)` (re-renders the card). SW: first-open updates (`updateViaCache:'none'`, `update()` on open/foreground, single reload on `controllerchange`; precache `cache:'reload'`). `games.js`: HoYoLAB check-in `jade` 0 → 30 (its text always said 30 PC). SW cache `nexus-v523-static`. **Next stages:** v5.24 top of screen (threat horizon, sortie ring, streak warning, next-achievement, table stakes, dispatch shelf); v5.25 Ledger tab + 10 achievements; v5.26 reward moments + badges.
@@ -492,5 +500,7 @@ Resolved in v5.21: events panel, tap targets, type floor, bottom tab bar, alerts
 The user is a good collaborator and will push back if something feels wrong. Trust their instincts — they have caught real bugs and made good design calls throughout the project, including spotting the stale `games.js` dates that triggered the v5.15 derivation refactor.
 
 ---
+
+*Updated November 12, 2026 — v5.20. GitHub `main` is the source of truth; localStorage is the only data store. Hosted on GitHub Pages, deploy-from-branch on `main`.*
 
 *Updated November 12, 2026 — v5.20. GitHub `main` is the source of truth; localStorage is the only data store. Hosted on GitHub Pages, deploy-from-branch on `main`.*
