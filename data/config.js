@@ -1,14 +1,37 @@
-// NEXUS v5.21 — CONFIG
+// NEXUS v5.22 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-11-24
-// Next review: 2026-11-27 (zzz_shiyu reset). Then
-//   2026-11-30 (hsr_pf + ZZZ Spooky Funhouse), 2026-12-01 (ZZZ 3.3 ends),
+// Last verified: 2026-11-30
+// Next review: 2026-12-01 (ZZZ 3.3 ends — 3.4 "The Finality of the Day"
+//   Dec 2: roll zzz patch row, add Robin free-login row). Then
 //   2026-12-02 (BIG CZN pass — Phase 3/Dahlia, Rossweisse + Blazebell +
 //   Carnival close, FSO/BoH roll), 2026-12-03 (zzz_deadly last day),
-//   2026-12-07 (ww_toa), 2026-12-14 (hsr_moc), 2026-12-21 (WW 3.8 end +
-//   ww_ww/ww_em — 4.0 CONFIRMED Dec 22), ~2026-12-22 (HSR 4.7 end, 4.8
-//   still unannounced — ESTIMATE), ~2026-12-23 (CZN S5 end, DERIVED),
-//   2026-12-28 (hsr_as).
+//   2026-12-07 (ww_toa), 2026-12-11 (zzz_shiyu, DERIVED), 2026-12-14
+//   (hsr_moc -> next MoC "Echo of Darkness" Dec 14 - Jan 25), 2026-12-21
+//   (WW 3.8 end + ww_ww/ww_em — 4.0 CONFIRMED Dec 22), 2026-12-22 (HSR
+//   4.7 end, 4.8 still unannounced — ESTIMATE), ~2026-12-23 (CZN S5 end,
+//   DERIVED), 2026-12-28 (hsr_as), 2027-01-11 (hsr_pf).
+//
+// 2026-11-30 data pass (scheduled check — zzz_shiyu had expired Nov 27):
+//   - zzz_shiyu: 2026-11-27 -> 2026-12-11. Icy Veins confirms the Nov 27
+//     reset (twice-monthly, Oct 30 / Nov 13 / Nov 27). Next reset Dec 11
+//     DERIVED from the 14-day Friday cadence. NEXT RESET convention.
+//   - hsr_pf: 2026-11-30 -> 2027-01-11. New PF "Fiction Made Truth"
+//     Nov 30 04:00 - Jan 11 03:59 server (Animon Life, official 4.7
+//     Update Details; Hoyobuild agrees Nov 30 -> Jan 11).
+//   - ev_zzz_spooky REMOVED: closed Nov 30 03:59 server (this morning).
+//   - ZZZ 3.4 "The Finality of the Day" set for Dec 2 (Inven Global, u7buy)
+//     -> zzz patch row Dec 1 Americas CONFIRMED, no change. 3.4 brings a
+//     FREE Robin (HSR collab) for logging in during 3.4 — NOT added yet,
+//     claim deadline unpublished; add on the Dec 1/2 pass.
+//   - HSR 4.7 free-claim window to Dec 23 05:59 UTC+8 re-confirmed
+//     (Hoyobuild, from HoYoLAB). hsr_aa still has no published 4.7 dates.
+//   Confirmed unchanged: all four patch rows, hsr_moc/as/aa, ww_toa/ww/em,
+//   czn_boh/fso, zzz_deadly, events (except Spooky), pulls/weeklyYields/
+//   resetTimes. CZN Phase 3 / S5 end still not printed by any source
+//   checked — Dec 2 and Dec 23 kept as DERIVED.
+// Sources (2026-11-30): Icy Veins (Shiyu Critical Node), Animon Life +
+//   Hoyobuild (HSR 4.7 endgame/free claims), Inven Global + u7buy (ZZZ 3.4
+//   Dec 2, CZN Flames Illuminating Memories to Dec 2).
 //
 // 2026-11-24 follow-up pass (on top of 2026-11-23):
 //   - ev_czn_tiphera REMOVED: rerun closes today 18:00 UTC and would trip
@@ -45,6 +68,12 @@
 //   new window runs to the Nov 27 reset. NEXT RESET convention. DERIVED
 //   from the fixed 14-day cadence (Sep 4 / 18 / Oct 2 / 16 / 30 / Nov 13).
 //   Everything else confirmed unchanged from the 2026-11-12 pass.
+//
+// v5.22 code release (Tracking integrity, audit T1–T7): CONFIG.version
+//   5.21 -> 5.22. No date or event changed for the release. Note for event
+//   rows: a CRITICAL event in its final 3 days is now what "The Window Did
+//   Not Close" watches for (with that game's event task), so keep `tier`
+//   accurate — critical = hard-deadline limited units or free claims.
 //
 // v5.21 code release (Field-ready, audit D1–D9): CONFIG.version 5.20 -> 5.21.
 //   No date changed. Every live `events[]` row is now SHOWN in the Events
@@ -142,8 +171,8 @@
 // ═══════════════════════════════════════════════════════════
 
 const CONFIG = {
-  version: '5.21',
-  lastVerified: '2026-11-24',
+  version: '5.22',
+  lastVerified: '2026-11-30',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -172,11 +201,11 @@ const CONFIG = {
     // HSR v4.7 endgame calendar (dates from the official 4.6 post — these
     // windows run past the 4.6/4.7 boundary):
     // MoC "Survival of the Fittest" Nov 2 - Dec 14 03:59 server.
-    // PF "Imagined Words" Oct 19 - Nov 30 03:59.
+    // PF "Fiction Made Truth" Nov 30 04:00 - Jan 11 2027 03:59 (Animon Life).
     // AS "Navigator's Netherveil" Nov 16 - Dec 28 03:59 (Animon Life).
     // AA refreshed with 4.7 -> runs to the version boundary (Dec 22 NA).
     hsr_moc:    { ends: '2026-12-14', type: 'date',   label: 'Memory of Chaos' },
-    hsr_pf:     { ends: '2026-11-30', type: 'date',   label: 'Pure Fiction' },
+    hsr_pf:     { ends: '2027-01-11', type: 'date',   label: 'Pure Fiction' },
     hsr_as:     { ends: '2026-12-28', type: 'date',   label: 'Apocalyptic Shadow' },
     hsr_aa:     { ends: '2026-12-22', type: 'date',   label: 'Anomaly Arbitration' },
 
@@ -199,11 +228,11 @@ const CONFIG = {
     czn_sortie: { ends: 'weekly',     type: 'weekly', label: 'Sortie Mode run' },
 
     // ZZZ v3.3 "Journey to the Sky" live Oct 21, closes Dec 1/2.
-    // Shiyu Critical: window Nov 13 - Nov 27, tracks NEXT RESET date per
-    //   this key's convention (every other Friday; Nov 27 DERIVED).
+    // Shiyu Critical: window Nov 27 - Dec 11, tracks NEXT RESET date per
+    //   this key's convention (every other Friday; Dec 11 DERIVED).
     // Deadly Assault: cycle Nov 20 - Dec 4 (GuildMeta), tracks LAST DAY per
     //   this key's convention -> Dec 3. Next reset Fri Dec 4.
-    zzz_shiyu:  { ends: '2026-11-27', type: 'date',   label: 'Shiyu Defense / Critical Node' },
+    zzz_shiyu:  { ends: '2026-12-11', type: 'date',   label: 'Shiyu Defense / Critical Node' },
     zzz_deadly: { ends: '2026-12-03', type: 'date',   label: 'Deadly Assault' },
     zzz_hollow: { ends: 'weekly',     type: 'weekly', label: 'Hollow Zero / Operation Matrix' },
   },
@@ -230,7 +259,6 @@ const CONFIG = {
 
     // ── ZZZ ── v3.3 "Journey to the Sky", ends Dec 1 Americas.
     { id: 'ev_zzz_33login', game: 'zzz', tier: 'critical', name: 'v3.3 Check-ins — 10 Master Tapes + 10 Boopons', ends: '2026-12-01', desc: 'All-New Program: log in any 7 days for 10 Encrypted Master Tapes. "En-Nah" Into Your Lap (from Nov 11): any 7 days for 10 Boopons. Both end Dec 1 03:59 server', currency: { type: 'polychrome', amount: 0, note: '10 free limited pulls — 7 logins needed, do not leave it to the last week' } },
-    { id: 'ev_zzz_spooky',  game: 'zzz', tier: 'standard', name: 'Spooky Funhouse Tales', ends: '2026-11-30', desc: 'Halloween HIA Club event — free A-Rank W-Engine Candlelit Scheme, and the limited Angels of Delusion outfit for clearing every Mission Mode stage. Ends Nov 30 03:59 server', currency: { type: 'polychrome', amount: 0, note: 'Limited outfit is a full-clear reward — do not skip the last stages' } },
   ],
 
   pulls: {

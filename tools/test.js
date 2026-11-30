@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ═══════════════════════════════════════════════════════════
-// NEXUS — logic tests (v5.20)
+// NEXUS — logic tests (v5.20, T-series added v5.22)
 // Run:  node tools/test.js
 // Loads the SHIPPED files (data/*.js + app.js) into a sandbox with a fake
 // DOM, fake localStorage and a fixed clock, then exercises the date, cycle,
@@ -74,9 +74,11 @@ function boot(isoNow, store = {}, preInit = '') {
     + '\n;globalThis.__T = { CONFIG, GAMES, ld, sv, getLT, saveLT, getCy, setCy, setCyWeekly, togCy, togT,'
     + ' recordCycleClear, updateLT, setv, getv, wk, dk, parseDay, daysUntil, localISO, resolveDeadline,'
     + ' daysUntilCycleEnds, cycleResetLabel, isCycleExpired, checkCycleFreshness, migrateV520, pruneStore,'
-    + ' confirmReset, getColPrefs, togCol, cycleIdentity, BACKUP_KEYS, COLK, SK, LTK, buildEvents, cardSummary };';
+    + ' confirmReset, getColPrefs, togCol, cycleIdentity, BACKUP_KEYS, COLK, SK, LTK, buildEvents, cardSummary,'
+    + ' recordActivity, getStreak, STRK, PREVWK, dispatchesDone, earnedDispatchIds, checkDispatches, checkDispatch,'
+    + ' checkAllAchievements, cyclesClearedThisWeek, eventTaskInWindow, ACHIEVEMENTS, DISPATCHES };';
   vm.runInContext(src, ctx, { filename: 'nexus-bundle.js' });
-  return { T: ctx.__T, ls, els };
+  return { T: ctx.__T, ls, els, ctx };
 }
 
 // ── Tiny runner ──
@@ -269,6 +271,139 @@ test('D5 collapsed-card summary counts dailies, cycles and cycles due', () => {
   const txt = T.cardSummary(g);
   eq(txt.startsWith('Daily 1/4 · Cycles 0/3'), true, txt);
   eq(txt.includes('1 due'), true, 'Shiyu due tomorrow;');
+});
+
+
+// ── v5.22 tracking integrity (T1–T6) ──
+const MON = '2026-11-30T18:00:00Z';   // Mon Nov 30, 12:00 CT
+const TUE = '2026-12-01T18:00:00Z';
+const THU = '2026-12-03T18:00:00Z';
+const ev0 = { clientX: 0, clientY: 0 };
+const LTKEY = boot(MON).T.LTK;
+const carry = (ls) => ({ ...ls._d });   // reopen the app later with the same storage
+
+test('T1 opening the app does not start or extend a streak', () => {
+  const { T, ls } = boot(MON);
+  eq(T.getStreak(), 0);
+  eq(ls.getItem(T.STRK), null, 'nothing written at boot');
+});
+test('T1 a completed task starts the streak; unticking does not add a day', () => {
+  const { T } = boot(MON);
+  T.togT('hsr', 'daily', 0, el(), ev0);   // on
+  T.togT('hsr', 'daily', 0, el(), ev0);   // off
+  T.togT('hsr', 'daily', 0, el(), ev0);   // on again, same day
+  eq(T.getStreak(), 1);
+});
+test('T1 consecutive days with a completion extend; a missed day breaks to 0', () => {
+  const a = boot(MON); a.T.togT('hsr', 'daily', 0, el(), ev0);
+  const b = boot(TUE, carry(a.ls));
+  eq(b.T.getStreak(), 1, 'still alive next day before doing anything;');
+  b.T.togCy('hsr_moc', el());
+  eq(b.T.getStreak(), 2, 'cycle clear counts;');
+  const c = boot(THU, carry(b.ls));
+  eq(c.T.getStreak(), 0, 'Wednesday missed;');
+  c.T.togT('ww', 'daily', 1, el(), ev0);
+  eq(c.T.getStreak(), 1);
+});
+test('T1 legacy toDateString streak is read and continued', () => {
+  // Flag set = the one-time v5.22 reset already happened; tests format only.
+  const { T } = boot(MON, { nexus_v53_str: JSON.stringify({ last: 'Sun Nov 29 2026', count: 5 }),
+                            [LTKEY]: JSON.stringify({ _v522StreakReset: true }) });
+  eq(T.getStreak(), 5);
+  T.togT('zzz', 'daily', 0, el(), ev0);
+  eq(T.getStreak(), 6);
+  eq(T.getLT().currentStreak, 6, 'updateLT copies it;');
+});
+test('T2 dispatches stay earned after the daily reset (latch, not "true right now")', () => {
+  const a = boot(MON);
+  a.T.GAMES.find(g => g.id === 'hsr').daily.forEach((_, i) => a.T.setv('hsr', 'daily', i, true));
+  a.T.checkDispatches();
+  eq(a.T.dispatchesDone(), 2, 'd_first + d_hsr;');
+  const b = boot(TUE, carry(a.ls));
+  eq(b.T.checkDispatch(b.T.DISPATCHES.find(d => d.id === 'd_hsr')), false, 'predicate false today;');
+  eq(b.T.dispatchesDone(), 2, 'still earned this week;');
+});
+test('T2 a new week starts the dispatch count at 0', () => {
+  const a = boot(MON); a.T.setv('hsr', 'daily', 0, true); a.T.checkDispatches();
+  const b = boot('2026-12-07T18:00:00Z', carry(a.ls));
+  eq(b.T.dispatchesDone(), 0);
+});
+test('T2 s_deploy (The Orders Started Arriving) counts dispatches earned this week', () => {
+  const { T } = boot(MON);
+  const lt = T.getLT();
+  lt.unlockedDispatches = { week: T.wk(), ids: { d_first: true, d_czn: true, d_ww: true, d_hsr: true, d_zzz: true } };
+  T.saveLT(lt);
+  eq(T.ACHIEVEMENTS.find(a => a.id === 's_deploy').check(null, T.getLT()), true);
+});
+test('T3 Three Theaters counts clears stamped this week, not old ones', () => {
+  const { T } = boot(MON);
+  const a = T.ld();
+  ['hsr_as', 'hsr_moc', 'ww_toa'].forEach(k => { a['CY_' + k] = { cleared: true, ends: T.CONFIG.cycles[k].ends, date: '2026-11-20' }; });
+  T.sv(a);
+  eq(T.cyclesClearedThisWeek(), 0, 'all from last week;');
+  eq(T.checkDispatch(T.DISPATCHES.find(d => d.id === 'd_cycles')), false);
+  ['hsr_as', 'hsr_moc', 'ww_toa'].forEach(k => T.togCy(k, el()));   // off
+  ['hsr_as', 'hsr_moc', 'ww_toa'].forEach(k => T.togCy(k, el()));   // on, stamped today
+  eq(T.cyclesClearedThisWeek(), 3);
+});
+test('T4 end-of-week report counts cycle clears dated inside the ended week', () => {
+  const store = { nexus_v53_pw: 'W2026-11-23', nexus_v53: JSON.stringify({
+    CY_hsr_as:  { cleared: true, ends: '2026-12-28', date: '2026-11-25' },
+    CY_ww_toa:  { cleared: true, ends: '2026-12-07', date: '2026-11-16' },
+    CY_hsr_moc: { cleared: true, ends: '2026-12-14', date: '2026-11-30' } }) };
+  const { els } = boot(MON, store);
+  const m = /<div class="ms-val">(\d+)<\/div><div class="ms-lbl">Cycle Clears/.exec(els.modalStats.innerHTML);
+  eq(m && m[1], '1', els.modalStats.innerHTML);
+});
+test('T5 SIGNAL is checked at 5s, OPERATIVE+ at 60s, dispatches first at 5s', () => {
+  const { T, ctx } = boot(MON);
+  const calls = [];
+  ctx.setTimeout = (fn, ms) => { calls.push(ms); return calls.length; };
+  T.checkAllAchievements();
+  eq(calls, [5000, 5000, 60000]);
+});
+test('T6 Window Did Not Close: event task while that game\'s critical event closes', () => {
+  const { T } = boot(MON);
+  T.CONFIG.events.length = 0;
+  T.CONFIG.events.push({ id: 'x', game: 'hsr', tier: 'critical', name: 'Free 5★', ends: '2026-12-02' });
+  const ach = T.ACHIEVEMENTS.find(a => a.id === 'o_event');
+  const hsrEv = T.GAMES.find(g => g.id === 'hsr').daily.findIndex(t => t.tag === 'event');
+  const wwEv  = T.GAMES.find(g => g.id === 'ww').daily.findIndex(t => t.tag === 'event');
+  T.setv('ww', 'daily', wwEv, true);
+  eq(ach.check(null, T.getLT()), false, 'other game\'s event task;');
+  T.setv('hsr', 'daily', hsrEv, true);
+  eq(ach.check(null, T.getLT()), true, 'same game, 2 days left;');
+  T.CONFIG.events[0].ends = '2026-12-20';
+  eq(ach.check(null, T.getLT()), false, '20 days left is not the window;');
+});
+
+test('T8 streak starts fresh once on upgrade, then counts normally', () => {
+  const store = { nexus_v53_str: JSON.stringify({ last: 'Sun Nov 29 2026', count: 41 }),
+                  [LTKEY]: JSON.stringify({ longestStreak: 41, currentStreak: 41, unlockedAch: { o_streak7: 'operative' } }) };
+  const a = boot(MON, store);
+  eq([a.T.getStreak(), a.T.getLT().longestStreak, a.T.getLT().currentStreak], [0, 0, 0]);
+  eq(a.T.getLT().unlockedAch.o_streak7, 'operative', 'unlocked achievements kept;');
+  a.T.togT('hsr', 'daily', 0, el(), ev0);
+  const b = boot(TUE, carry(a.ls));
+  b.T.togT('hsr', 'daily', 0, el(), ev0);
+  eq([b.T.getStreak(), b.T.getLT().longestStreak], [2, 2], 'no second reset;');
+});
+test('T9 Discord achievement needs six consecutive WW weeks', () => {
+  const ach = boot(MON).T.ACHIEVEMENTS.find(a => a.id === 'v_tacet');
+  let ls = null;
+  const weeks = ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04'];
+  weeks.forEach((d, i) => {
+    const x = boot(d + 'T22:00:00Z', ls ? carry(ls) : {});
+    const ti = x.T.GAMES.find(g => g.id === 'ww').weekly.findIndex(t => /tacet/i.test(t.t));
+    x.T.setv('ww', 'weekly', ti, true); x.T.updateLT(); x.T.updateLT();
+    eq(x.T.getLT().tacetRun.run, i + 1, 'week ' + (i + 1) + ';');
+    eq(ach.check(null, x.T.getLT()), i === 5, 'fires only at six;');
+    ls = x.ls;
+  });
+  const gap = boot('2027-01-18T22:00:00Z', carry(ls));   // skipped Jan 11
+  const ti = gap.T.GAMES.find(g => g.id === 'ww').weekly.findIndex(t => /tacet/i.test(t.t));
+  gap.T.setv('ww', 'weekly', ti, true); gap.T.updateLT();
+  eq(gap.T.getLT().tacetRun.run, 1, 'a missed week restarts the run;');
 });
 
 // ── Boot smoke: the full init path runs against the live config ──

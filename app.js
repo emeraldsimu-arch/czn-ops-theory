@@ -1,7 +1,49 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.21 — APP.JS
+// NEXUS v5.22 — APP.JS
 // All application logic and state management. localStorage only.
 // GitHub: emeraldsimu-arch/czn-ops-theory
+// Changes from v5.21 — "Tracking integrity" release (Nov 30 2026 audit T1–T7):
+//   - T1 STREAK COUNTED APP OPENS. updateStreak() ran at init and advanced
+//     on any new calendar day the app was opened — nothing had to be done.
+//     The streak now advances only when the Operator completes something
+//     (a task ticked ON or a cycle cleared) on a LOCAL calendar day.
+//     recordActivity() is the single owner of the streak key (STRK); it is
+//     called from the four completion entry points (togT, sessionToggleDaily,
+//     togCy, sessionToggleCycle) — same pattern as recordCycleClear().
+//     getStreak() now reads 0 once a day has been missed (it used to keep
+//     showing the last count until the app happened to be opened).
+//   - T2 DISPATCH COUNT WAS "TRUE RIGHT NOW", NOT "EARNED THIS WEEK".
+//     dispatchesDone(), the dispatch bar and the Record dispatch grid all
+//     re-evaluated the predicates against the current moment, so the four
+//     per-game dispatches dropped off at every daily reset and Deployment
+//     Confirmed (5) / Every Dispatch Answered (10) needed them all true at
+//     once. All three now read the week-scoped latch (unlockedDispatches).
+//     (Those two were renamed in v5.22: The Orders Started Arriving / Nothing
+//     Left in the Outbox — ids s_deploy / v_season unchanged.)
+//   - T3 "Three Theaters Cleared" counted every cycle still cleared, however
+//     long ago. It now counts cycle clears STAMPED in the current week
+//     (cyclesClearedThisWeek()).
+//   - T4 END-OF-WEEK REPORT "Cycle Clears" showed what is cleared now; it
+//     now counts clears dated inside the week that ended.
+//   - T5 ACHIEVEMENT DEBOUNCE. One timer used 60s whenever any OPERATIVE+
+//     was still locked (always), so the SIGNAL 5s rule never applied. Two
+//     passes now: SIGNAL at 5s, OPERATIVE+ at 60s. Dispatches get their own
+//     5s pass, scheduled first, so achievements that read the dispatch latch
+//     see this tap's dispatches. checkDispatches() owns unlockedDispatches
+//     and totalDispatchesEarned (HANDOFF §8 updated).
+//   - T6 "The Window Did Not Close" (o_event) promised an expiring-content
+//     check but tested "3 daily completions in any game". It now fires when
+//     an event-tagged task is completed for a game while one of that game's
+//     critical events is in its final 3 days (eventTaskInWindow()).
+//   - T7 The legacy streak date format (Date.toDateString) is read and
+//     rewritten as a local ISO day.
+//   - T8 STREAK STARTS FRESH (Operator decision). The old count and best
+//     streak were built from app opens, so migrateV522() clears the streak
+//     key and zeroes currentStreak/longestStreak ONCE (flag _v522StreakReset).
+//     Achievements already unlocked stay unlocked.
+//   - T9 v_tacet is now six consecutive WW weeks with the Tacet Discord
+//     weekly done (was: one tick). updateLT() owns lt.tacetRun
+//     { week: wk('ww'), run }. Renamed — see achievements.js.
 // Changes from v5.20 — "Field-ready" release (Nov 2026 audit D1–D9):
 //   - D1 EVENTS PANEL. CONFIG.events was only read by buildTodayPanel(),
 //     and only for critical rows ≤3 days out — standard events never
@@ -290,20 +332,47 @@ function setCyWeekly(k, val) {
   sv(a);
 }
 
-// ── STREAK ──
-function updateStreak() {
-  const today = new Date().toDateString();
-  try {
-    let s = JSON.parse(localStorage.getItem(STRK) || '{"last":"","count":0}');
-    const y = new Date(); y.setDate(y.getDate() - 1);
-    if (s.last === today) return s.count;
-    s.count = s.last === y.toDateString() ? s.count + 1 : 1;
-    s.last = today;
-    localStorage.setItem(STRK, JSON.stringify(s));
-    return s.count;
-  } catch { return 1; }
+// ── STREAK (v5.22, T1) ──
+// A streak day is a LOCAL calendar day on which the Operator completed
+// something: a task ticked on, or a cycle cleared. Opening the app is not
+// activity. recordActivity() is the ONLY writer of STRK (HANDOFF §8) and is
+// called from the four completion entry points only when something turns ON.
+function readStreak() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem(STRK) || '{}'); } catch { s = {}; }
+  s.count = s.count || 0;
+  s.last  = s.last  || '';
+  // Pre-v5.22 stored Date.toDateString() ("Mon Nov 30 2026"); normalise.
+  if (s.last && !/^\d{4}-\d{2}-\d{2}$/.test(s.last)) {
+    const d = new Date(s.last);
+    s.last = isNaN(d) ? '' : localISO(d);
+  }
+  return s;
 }
-function getStreak() { try { return JSON.parse(localStorage.getItem(STRK) || '{"count":0}').count; } catch { return 0; } }
+function yesterdayISO() { const y = new Date(); y.setDate(y.getDate() - 1); return localISO(y); }
+function recordActivity() {
+  const s = readStreak();
+  const today = localISO();
+  if (s.last === today) return s.count;
+  s.count = s.last === yesterdayISO() ? s.count + 1 : 1;
+  s.last  = today;
+  try { localStorage.setItem(STRK, JSON.stringify(s)); } catch {}
+  return s.count;
+}
+// Previous Monday-anchored week key: 'W2026-11-30' -> 'W2026-11-23'.
+function prevWeekKey(key) {
+  const d = new Date(key.slice(1) + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() - 7);
+  return 'W' + d.toISOString().slice(0, 10);
+}
+function tacetIdx() {
+  return GAMES.find(g => g.id === 'ww').weekly.findIndex(t => /tacet/i.test(t.t));
+}
+// Live value: a streak whose last active day is before yesterday is broken.
+function getStreak() {
+  const s = readStreak();
+  return (s.last === localISO() || s.last === yesterdayISO()) ? s.count : 0;
+}
 
 // ── COMPUTED HELPERS ──
 function totalDone(s) {
@@ -371,8 +440,41 @@ function cyclesDone() {
   GAMES.forEach(g => g.endgameModes.forEach(m => { if (getCy(m.cycleKey)) d++; }));
   return d;
 }
+// v5.22 (T3): cycle clears STAMPED in the current (Monday-anchored) week and
+// still valid. getCy() alone counted clears from any earlier week.
+function weekAnchorISO() { return wk().slice(1); }
+function cyclesClearedThisWeek() {
+  const a = ld(), from = weekAnchorISO();
+  let d = 0;
+  GAMES.forEach(g => g.endgameModes.forEach(m => {
+    const e = a['CY_' + m.cycleKey];
+    if (getCy(m.cycleKey) && e?.date && e.date >= from) d++;
+  }));
+  return d;
+}
+// v5.22 (T2): dispatches EARNED this week, from the week-scoped latch that
+// checkDispatches() owns. Never re-evaluate the predicates for a count —
+// they describe this moment, not the week.
+function earnedDispatchIds(lt) {
+  const ud = (lt || getLT()).unlockedDispatches;
+  return (ud && ud.week === wk() && ud.ids) ? ud.ids : {};
+}
 function dispatchesDone(s, lt) {
-  return DISPATCHES.filter(d => checkDispatch(d, s, lt)).length;
+  return Object.keys(earnedDispatchIds(lt)).length;
+}
+// v5.22 (T6): an event-tagged task completed for a game while one of that
+// game's critical events is in its final 3 days (0–3 days left).
+function eventTaskInWindow() {
+  return GAMES.some(g => {
+    const closing = (CONFIG.events || []).some(e => {
+      if (e.game !== g.id || e.tier !== 'critical') return false;
+      const d = daysUntil(e.ends);
+      return d !== null && d >= 0 && d <= 3;
+    });
+    if (!closing) return false;
+    return g.daily.some((t, i)  => t.tag === 'event' && getv(null, g.id, 'daily', i))
+        || g.weekly.some((t, i) => t.tag === 'event' && getv(null, g.id, 'weekly', i));
+  });
 }
 function checkDispatch(d, s, lt) {
   switch (d.id) {
@@ -383,7 +485,7 @@ function checkDispatch(d, s, lt) {
     case 'd_zzz':     return allDaily('zzz', s);
     case 'd_tower':   return spiralFull(s);
     case 'd_mats':    return allMats(s);
-    case 'd_cycles':  return cyclesDone() >= 3;
+    case 'd_cycles':  return cyclesClearedThisWeek() >= 3;
     case 'd_75':      return gPct(s) >= 75;
     case 'd_perfect': return gPct(s) >= 100;
     default: return false;
@@ -661,14 +763,15 @@ function buildTodayPanel() {
 
 // ── DISPATCH BAR ──
 function updateDispatchBar() {
-  const s = wsFull(); const lt = getLT();
-  const done  = DISPATCHES.filter(d => checkDispatch(d, s, lt)).length;
+  // v5.22 (T2): earned this week (latch), not "true right now".
+  const ids   = earnedDispatchIds();
+  const done  = DISPATCHES.filter(d => ids[d.id]).length;
   const total = DISPATCHES.length;
   const pct   = Math.round(done / total * 100);
   document.getElementById('dFill').style.width = pct + '%';
   document.getElementById('dCount').textContent = done + ' / ' + total;
   const pips = document.getElementById('dPips');
-  pips.innerHTML = DISPATCHES.map((_,i) => `<div class="pip${i<done?' earned':''}"></div>`).join('');
+  pips.innerHTML = DISPATCHES.map(d => `<div class="pip${ids[d.id]?' earned':''}"></div>`).join('');
   // v5.21: keep the long/short label spans (bottom tab bar on phones).
   const tab = document.getElementById('achTab');
   const lbl = `<span class="nt-long">Achievements</span><span class="nt-short">Record</span>`;
@@ -923,6 +1026,7 @@ function togT(gid, type, idx, el, ev) {
   const s   = wsFull();
   const cur = getv(s, gid, type, idx);
   setv(gid, type, idx, !cur);
+  if (!cur) recordActivity();   // v5.22 (T1): only completions count
   el.classList.toggle('done');
   el.setAttribute('aria-checked', String(!cur));
 
@@ -995,7 +1099,7 @@ function togCy(k, el) {
   el.classList.toggle('cleared');
   el.setAttribute('aria-checked', String(nowCleared));
 
-  if (nowCleared) recordCycleClear(k);
+  if (nowCleared) { recordCycleClear(k); recordActivity(); }
 
   buildTodayPanel(); updateGlobals(); checkAllAchievements(); updateLT();
   const g = GAMES.find(g => g.endgameModes.some(m => m.cycleKey === k));
@@ -1247,6 +1351,7 @@ function sessionToggleDaily(gid, idx, el) {
   el.classList.add('sm-completing');
 
   setv(gid, 'daily', idx, true);
+  recordActivity();   // v5.22 (T1)
 
   const card = document.getElementById('card-' + gid);
   if (card) {
@@ -1292,6 +1397,7 @@ function sessionToggleCycle(cycleKey, btn) {
 
   // v5.16: shared writer — see recordCycleClear() and HANDOFF §8
   recordCycleClear(cycleKey);
+  recordActivity();   // v5.22 (T1)
   const g = GAMES.find(g => g.endgameModes.some(m => m.cycleKey === cycleKey));
 
   buildTodayPanel(); updateGlobals(); checkAllAchievements(); updateLT();
@@ -1625,6 +1731,18 @@ function updateLT() {
     }
   });
 
+  // v5.22 (T9): consecutive WW weeks with the Tacet Discord weekly done.
+  // Owned here (HANDOFF §8). A week counts once, the first time it is seen
+  // done; the run continues only from the week immediately before.
+  const ti = tacetIdx();
+  if (ti >= 0 && getv(null, 'ww', 'weekly', ti)) {
+    const cur = wk('ww');
+    const tr  = lt.tacetRun || { week: '', run: 0 };
+    if (tr.week !== cur) {
+      lt.tacetRun = { week: cur, run: tr.week === prevWeekKey(cur) ? tr.run + 1 : 1 };
+    }
+  }
+
   lt.hasNote = !!(localStorage.getItem(NK)?.length > 3 || localStorage.getItem(QNK)?.length > 3);
   saveLT(lt);
   markSavedLocally();
@@ -1798,65 +1916,78 @@ const ACH_DEBOUNCE_SIGNAL    = 5000;
 const ACH_DEBOUNCE_OPERATIVE = 60000;
 const ACH_MIN_TASKS = 2;
 
+// v5.22 (T5): three debounced passes instead of one. Dispatches (5s) are
+// scheduled first so the SIGNAL/OPERATIVE+ passes read this tap's latch.
+// The old single timer used 60s whenever any OPERATIVE+ was still locked —
+// which is always — so the SIGNAL 5s rule never applied.
+let dispTimer = null, achSignalTimer = null;
 function checkAllAchievements() {
-  clearTimeout(achTimer);
-  const s  = wsFull(); const lt = getLT();
-  const couldFireOperative = ACHIEVEMENTS.some(a => a.tier !== 'signal' && !lt.unlockedAch?.[a.id]);
-  const debounce = couldFireOperative ? ACH_DEBOUNCE_OPERATIVE : ACH_DEBOUNCE_SIGNAL;
-  achTimer = setTimeout(() => {
-    const s2 = wsFull(); const lt2 = getLT();
-    if (!lt2.unlockedAch) lt2.unlockedAch = {};
-    const currentTasks = totalDone(s2);
-    let changed = false;
-    ACHIEVEMENTS.forEach(a => {
-      if (!lt2.unlockedAch[a.id]) {
-        if (a.tier !== 'signal' && currentTasks < ACH_MIN_TASKS) return;
-        try {
-          if (a.check(s2, lt2)) {
-            lt2.unlockedAch[a.id] = a.tier; changed = true;
-            showAchToast(a);
-            if (a.tier === 'phantom') triggerPhantomFlash();
-          }
-        } catch {}
+  clearTimeout(dispTimer); clearTimeout(achSignalTimer); clearTimeout(achTimer);
+  dispTimer      = setTimeout(checkDispatches, ACH_DEBOUNCE_SIGNAL);
+  achSignalTimer = setTimeout(() => evaluateAchievements(t => t === 'signal'), ACH_DEBOUNCE_SIGNAL);
+  achTimer       = setTimeout(() => evaluateAchievements(t => t !== 'signal'), ACH_DEBOUNCE_OPERATIVE);
+}
+function evaluateAchievements(tierFilter) {
+  const s2 = wsFull(); const lt2 = getLT();
+  if (!lt2.unlockedAch) lt2.unlockedAch = {};
+  const currentTasks = totalDone(s2);
+  let changed = false;
+  ACHIEVEMENTS.forEach(a => {
+    if (!tierFilter(a.tier) || lt2.unlockedAch[a.id]) return;
+    if (a.tier !== 'signal' && currentTasks < ACH_MIN_TASKS) return;
+    try {
+      if (a.check(s2, lt2)) {
+        lt2.unlockedAch[a.id] = a.tier; changed = true;
+        showAchToast(a);
+        if (a.tier === 'phantom') triggerPhantomFlash();
       }
-    });
-    // DISPATCHES are WEEKLY commendations and must reset each Monday.
-    // Before v5.18 this latch was a flat map in lifetime state that nothing
-    // ever cleared, so each dispatch could be earned exactly once EVER:
-    // totalDispatchesEarned capped at DISPATCHES.length permanently and the
-    // toasts went silent after the first few weeks. It is now scoped to a
-    // week key and reset on rollover.
-    const curWeek = wk();
-    let ud = lt2.unlockedDispatches;
-    if (!ud || typeof ud.week !== 'string' || !ud.ids) {
-      // Migrate the pre-v5.18 flat map by CARRYING its ids into the current
-      // week rather than discarding them. Discarding would re-fire a toast
-      // for every already-earned dispatch on the first tap after upgrading
-      // — up to DISPATCHES.length of them at once, which overflows the
-      // toast stack on a phone — and would double-count them into
-      // totalDispatchesEarned. Proper weekly resets begin at the next
-      // rollover.
-      const legacy = (ud && typeof ud === 'object') ? ud : {};
-      const ids = {};
-      Object.keys(legacy).forEach(k => { if (legacy[k] === true) ids[k] = true; });
-      ud = { week: curWeek, ids };
+    } catch {}
+  });
+  if (changed) {
+    const tiers = ['signal','operative','vanguard','phantom'];
+    lt2.highestTier = tiers.reduce((h,t) => Object.values(lt2.unlockedAch).includes(t) ? t : h, 'signal');
+    saveLT(lt2); renderAchievements();
+  }
+}
+// Owner of unlockedDispatches and totalDispatchesEarned (HANDOFF §8).
+function checkDispatches() {
+  const s2 = wsFull(); const lt2 = getLT();
+  let changed = false;
+  // DISPATCHES are WEEKLY commendations and must reset each Monday.
+  // Before v5.18 this latch was a flat map in lifetime state that nothing
+  // ever cleared, so each dispatch could be earned exactly once EVER:
+  // totalDispatchesEarned capped at DISPATCHES.length permanently and the
+  // toasts went silent after the first few weeks. It is now scoped to a
+  // week key and reset on rollover.
+  const curWeek = wk();
+  let ud = lt2.unlockedDispatches;
+  if (!ud || typeof ud.week !== 'string' || !ud.ids) {
+    // Migrate the pre-v5.18 flat map by CARRYING its ids into the current
+    // week rather than discarding them. Discarding would re-fire a toast
+    // for every already-earned dispatch on the first tap after upgrading
+    // — up to DISPATCHES.length of them at once, which overflows the
+    // toast stack on a phone — and would double-count them into
+    // totalDispatchesEarned. Proper weekly resets begin at the next
+    // rollover.
+    const legacy = (ud && typeof ud === 'object') ? ud : {};
+    const ids = {};
+    Object.keys(legacy).forEach(k => { if (legacy[k] === true) ids[k] = true; });
+    ud = { week: curWeek, ids };
+  }
+  if (ud.week !== curWeek) ud = { week: curWeek, ids: {} };
+  lt2.unlockedDispatches = ud;
+  DISPATCHES.forEach(d => {
+    if (!ud.ids[d.id] && checkDispatch(d, s2, lt2)) {
+      ud.ids[d.id] = true; changed = true;
+      showDispatchToast(d);
+      lt2.totalDispatchesEarned = (lt2.totalDispatchesEarned||0) + 1;
     }
-    if (ud.week !== curWeek) ud = { week: curWeek, ids: {} };
-    lt2.unlockedDispatches = ud;
-    DISPATCHES.forEach(d => {
-      if (!ud.ids[d.id] && checkDispatch(d, s2, lt2)) {
-        ud.ids[d.id] = true; changed = true;
-        showDispatchToast(d);
-        lt2.totalDispatchesEarned = (lt2.totalDispatchesEarned||0) + 1;
-      }
-    });
-    if (changed) {
-      const tiers = ['signal','operative','vanguard','phantom'];
-      lt2.highestTier = tiers.reduce((h,t) => Object.values(lt2.unlockedAch).includes(t) ? t : h, 'signal');
-      saveLT(lt2); renderAchievements();
-    }
-    updateDispatchBar();
-  }, debounce);
+  });
+  // Saved every pass: a rolled week replaces the latch even when nothing
+  // new was earned, and a stale week must not linger in storage.
+  saveLT(lt2);
+  if (changed) renderAchievements();
+  updateDispatchBar();
 }
 
 // ── TOASTS ──
@@ -1934,7 +2065,15 @@ function checkWeekRollover() {
       });
     });
     const prevPct  = t > 0 ? Math.round(d/t*100) : 0;
-    const prevCyc  = cyclesDone();
+    // v5.22 (T4): clears STAMPED inside the week that ended (Mon–Sun, local
+    // stamp dates), not whatever happens to be cleared right now.
+    const endD = parseDay(prevAnchor); if (endD) endD.setDate(endD.getDate() + 6);
+    const prevEnd = endD ? localISO(endD) : prevAnchor;
+    let prevCyc = 0;
+    GAMES.forEach(g => g.endgameModes.forEach(m => {
+      const e = a['CY_' + m.cycleKey];
+      if (e?.cleared && e.date >= prevAnchor && e.date <= prevEnd) prevCyc++;
+    }));
     const lt = getLT();
 
     // Dispatches earned during the week that ended are read from the latch,
@@ -2002,8 +2141,9 @@ function renderAchievements() {
   renderBackupAge();   // v5.16
 
   const dg = document.getElementById('dispatchGrid');
+  const earnedIds = earnedDispatchIds(lt);   // v5.22 (T2): earned this week
   if (dg) dg.innerHTML = DISPATCHES.map(d => {
-    const earned = checkDispatch(d, s, lt);
+    const earned = !!earnedIds[d.id];
     return `<div class="dw-card${earned?' earned':''}">
       <div class="dw-check"></div>
       <div><div class="dw-name">${d.name}</div><div class="dw-cond">${d.condition}</div></div>
@@ -2411,6 +2551,20 @@ function migrateV520() {
   if (dirty) sv(a);
 }
 
+// ── ONE-TIME MIGRATION (v5.22, T8) ──
+// Operator decision: the streak starts fresh, because every count before
+// v5.22 measured app opens. Runs once (flag in LT). Like migrateV520(), this
+// is a one-time migration write, not a second owner of these fields.
+function migrateV522() {
+  const lt = getLT();
+  if (lt._v522StreakReset) return;
+  try { localStorage.removeItem(STRK); } catch {}
+  lt.currentStreak = 0;
+  lt.longestStreak = 0;
+  lt._v522StreakReset = true;
+  saveLT(lt);
+}
+
 // ── STORE PRUNING (v5.20, F7) ──
 // Day and week buckets older than 70 days are never read again: the week
 // rollover only looks at the week that just ended, and nothing else scans
@@ -2470,7 +2624,8 @@ document.addEventListener('keydown', e => {
 // v5.15 migration: remove stranded Notion sync outbox entries (idempotent)
 try { localStorage.removeItem('nexus_v53_ob'); } catch {}
 migrateV520();
-updateStreak();
+migrateV522();
+// v5.22 (T1): no streak call at boot — opening the app is not activity.
 checkWeekRollover();   // must precede pruneStore() and checkAllAchievements()
 pruneStore();
 render();

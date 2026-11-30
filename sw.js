@@ -1,7 +1,10 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.21 — SERVICE WORKER
+// NEXUS v5.22 — SERVICE WORKER
 // Stale-while-revalidate for the app shell; NETWORK-FIRST for data/
 // (v5.20). Bump CACHE_NAME whenever any file outside data/ changes.
+// Changes from v5.21:
+//   - CACHE_NAME: nexus-v521-static → nexus-v522-static (app.js changed —
+//     tracking-integrity release). No fetch-logic changes.
 // Changes from v5.20:
 //   - CACHE_NAME: nexus-v520-static → nexus-v521-static (shell + fonts)
 //   - Precaches the three self-hosted woff2 fonts in fonts/ (audit D7),
@@ -32,7 +35,7 @@
 //   - fetch: opaque/error responses no longer poison the cache
 // ═══════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'nexus-v521-static';
+const CACHE_NAME = 'nexus-v522-static';
 
 const ASSETS = [
   '/czn-ops-theory/',
