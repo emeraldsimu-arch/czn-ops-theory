@@ -1,7 +1,20 @@
 // ═══════════════════════════════════════════════════════════
-// NEXUS v5.22 — APP.JS
+// NEXUS v5.23 — APP.JS
 // All application logic and state management. localStorage only.
 // GitHub: emeraldsimu-arch/czn-ops-theory
+// Changes from v5.22 — B+ redesign, stage 1 (cards + legibility):
+//   - Game cards rebuilt: original SVG art plate per game (CARD_ART — no
+//     official art), the game's motif as its progress meter (meterHTML),
+//     a deadline chip under the name (cardChip), and one "Next objective"
+//     with a Clear button (nextObjective / clearNext). Progress on the card
+//     counts dailies + weeklies + cycle modes (cardProgress). Achievement
+//     math (gamePct / gPct) is unchanged.
+//   - "X — attempt n/N" weeklies render as one row of diamonds; each is
+//     still its own weekly index (storage and spiralFull() unchanged).
+//   - Every completion path ends in afterChange(gid), which re-renders the
+//     card instead of patching nodes (togT, togCy, sessionToggle*, Clear).
+//   - Service worker: updateViaCache 'none', update() on open/foreground,
+//     one reload on controllerchange — a push now shows on the first open.
 // Changes from v5.21 — "Tracking integrity" release (Nov 30 2026 audit T1–T7):
 //   - T1 STREAK COUNTED APP OPENS. updateStreak() ran at init and advanced
 //     on any new calendar day the app was opened — nothing had to be done.
@@ -921,48 +934,152 @@ function refreshCardSummary(gid) {
   if (g && el) el.innerHTML = cardSummary(g);
 }
 
-// ── GAME CARDS ──
+// ── GAME CARDS (v5.23 — B+ redesign) ──
+// Each card: original SVG art plate (no official art), the game's motif as
+// its progress meter (CZN slashes, WW waveform, HSR rail + stations, ZZZ
+// scan-line bars), one "Next objective" with a Clear button, and the full
+// checklist behind the header tap. Any change re-renders the one card
+// (rerenderCard) instead of patching individual nodes.
+const CARD_ART = {
+  czn: `<svg class="gc-art" viewBox="0 0 210 132" aria-hidden="true"><defs><pattern id="nx-czhatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.6" height="7" fill="rgba(232,79,170,0.55)"></rect></pattern><linearGradient id="nx-czfade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset="0.45" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="nx-czmask"><rect width="210" height="132" fill="url(#nx-czfade)"></rect></mask></defs><radialGradient id="nx-czrift" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff8fcf" stop-opacity="0.9"></stop><stop offset="0.5" stop-color="#e84faa" stop-opacity="0.35"></stop><stop offset="1" stop-color="#e84faa" stop-opacity="0"></stop></radialGradient><linearGradient id="nx-czriftfade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8fcf" stop-opacity="0.5"></stop><stop offset="0.55" stop-color="#ff8fcf" stop-opacity="0.18"></stop><stop offset="1" stop-color="#ff8fcf" stop-opacity="0"></stop></linearGradient><linearGradient id="nx-czriftedge" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e84faa" stop-opacity="0.8"></stop><stop offset="1" stop-color="#e84faa" stop-opacity="0"></stop></linearGradient><radialGradient id="nx-czepi" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.95"></stop><stop offset="0.4" stop-color="#ff8fcf" stop-opacity="0.7"></stop><stop offset="1" stop-color="#e84faa" stop-opacity="0"></stop></radialGradient><g mask="url(#nx-czmask)"><polygon points="70,0 112,0 62,132 20,132" fill="url(#nx-czhatch)" opacity="0.6"></polygon><ellipse cx="118" cy="50" rx="30" ry="56" fill="url(#nx-czrift)" opacity="0.25"></ellipse><polygon points="124,0 134,0 118,34 128,56 112,90 120,108 104,132 96,132 108,104 100,88 114,54 106,32" fill="url(#nx-czriftfade)"></polygon><polyline points="124,0 106,32 114,54 100,88 108,104 96,132" fill="none" stroke="url(#nx-czriftedge)" stroke-width="1"></polyline><rect x="88" y="24" width="4" height="4" fill="#e84faa" transform="rotate(45 90 26)"></rect><rect x="76" y="58" width="3" height="3" fill="#ff8fcf" opacity="0.8" transform="rotate(45 77 59)"></rect><rect x="92" y="96" width="3" height="3" fill="#e84faa" opacity="0.7" transform="rotate(30 93 97)"></rect><rect x="66" y="40" width="2" height="2" fill="#e84faa" opacity="0.6"></rect><rect x="140" y="112" width="3" height="3" fill="#ff8fcf" opacity="0.6" transform="rotate(45 141 113)"></rect></g><g transform="translate(176 156)"><g transform="rotate(-20)"><rect x="-18" y="-122" width="36" height="52" rx="3" fill="#12131a" stroke="rgba(232,79,170,0.55)" stroke-width="1.2"></rect><rect x="-13" y="-117" width="26" height="42" rx="1.5" fill="none" stroke="rgba(232,79,170,0.25)" stroke-width="1"></rect></g><g transform="rotate(20)"><rect x="-18" y="-122" width="36" height="52" rx="3" fill="#12131a" stroke="rgba(232,79,170,0.55)" stroke-width="1.2"></rect><rect x="-13" y="-117" width="26" height="42" rx="1.5" fill="none" stroke="rgba(232,79,170,0.25)" stroke-width="1"></rect></g><g><circle cx="0" cy="-104" r="30" fill="url(#nx-czepi)" opacity="0.55"></circle><rect x="-19" y="-132" width="38" height="56" rx="3" fill="#1a0e17" stroke="#e84faa" stroke-width="1.8"></rect><rect x="-14" y="-127" width="28" height="46" rx="1.5" fill="none" stroke="rgba(232,79,170,0.5)" stroke-width="1"></rect><path d="M0 -114 L7 -104 L0 -94 L-7 -104 Z" fill="#fff" stroke="#ff8fcf" stroke-width="1"></path><polyline points="-19,-120 -9,-115 -12,-108 -2,-101 -5,-92 6,-86 19,-80" fill="none" stroke="#ff8fcf" stroke-width="1.3"></polyline></g></g><polygon points="188,0 210,0 210,22" fill="#e84faa"></polygon></svg>`,
+  ww: `<svg class="gc-art" viewBox="0 0 210 132" aria-hidden="true"><defs><linearGradient id="nx-wwfade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset="0.5" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="nx-wwmask"><rect width="210" height="132" fill="url(#nx-wwfade)"></rect></mask></defs><g mask="url(#nx-wwmask)" fill="none"><circle cx="190" cy="58" r="16" stroke="#2de8a0" stroke-width="1.8"></circle><circle cx="190" cy="58" r="32" stroke="rgba(45,232,160,0.55)" stroke-width="1.4"></circle><circle cx="190" cy="58" r="50" stroke="rgba(45,232,160,0.35)" stroke-width="1.2" stroke-dasharray="3 5"></circle><circle cx="190" cy="58" r="72" stroke="rgba(45,232,160,0.22)" stroke-width="1"></circle><circle cx="190" cy="58" r="98" stroke="rgba(45,232,160,0.14)" stroke-width="1" stroke-dasharray="1 6"></circle><path d="M0 96 Q 13 84 26 96 T 52 96 T 78 96 T 104 96 T 130 96 T 156 96 T 182 96 T 208 96" stroke="rgba(45,232,160,0.55)" stroke-width="1.4"></path><path d="M0 108 Q 20 98 40 108 T 80 108 T 120 108 T 160 108 T 200 108" stroke="rgba(45,232,160,0.28)" stroke-width="1"></path></g><g transform="translate(190 58)"><path d="M-7 0 Q -3.5 -7 0 0 T 7 0" fill="none" stroke="#2de8a0" stroke-width="2" stroke-linecap="round"></path></g></svg>`,
+  hsr: `<svg class="gc-art" viewBox="0 0 210 132" aria-hidden="true"><defs><linearGradient id="nx-hsfade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset="0.4" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="nx-hsmask"><rect width="210" height="132" fill="url(#nx-hsfade)"></rect></mask></defs><g mask="url(#nx-hsmask)"><ellipse cx="150" cy="70" rx="92" ry="30" fill="none" stroke="rgba(157,127,245,0.22)" stroke-width="1" transform="rotate(-14 150 70)"></ellipse><path d="M20 128 C 80 110, 140 70, 214 20" fill="none" stroke="rgba(157,127,245,0.55)" stroke-width="1.5"></path><path d="M26 136 C 86 118, 146 78, 220 28" fill="none" stroke="rgba(157,127,245,0.55)" stroke-width="1.5"></path><polyline points="110,30 140,18 168,40 196,26" fill="none" stroke="rgba(157,127,245,0.6)" stroke-width="1"></polyline><polyline points="168,40 160,72 190,88" fill="none" stroke="rgba(157,127,245,0.45)" stroke-width="1"></polyline><circle cx="110" cy="30" r="1.8" fill="#c8b8ff"></circle><circle cx="140" cy="18" r="2.4" fill="#eef2ff"></circle><circle cx="168" cy="40" r="3.2" fill="#9d7ff5"></circle><circle cx="196" cy="26" r="1.8" fill="#c8b8ff"></circle><circle cx="160" cy="72" r="2" fill="#c8b8ff"></circle><circle cx="190" cy="88" r="2.6" fill="#eef2ff"></circle><circle cx="80" cy="56" r="1" fill="#c8b8ff"></circle><circle cx="124" cy="96" r="1.2" fill="#c8b8ff"></circle><circle cx="204" cy="60" r="1" fill="#c8b8ff"></circle></g><g transform="translate(168 40)"><path d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2Z" fill="#eef2ff" opacity="0.9"></path></g></svg>`,
+  zzz: `<svg class="gc-art" viewBox="0 0 210 132" aria-hidden="true"><defs><pattern id="nx-zzscan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.6" fill="rgba(74,184,240,0.45)"></rect></pattern><linearGradient id="nx-zzfade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset="0.35" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="nx-zzmask"><rect width="210" height="132" fill="url(#nx-zzfade)"></rect></mask></defs><g mask="url(#nx-zzmask)"><g opacity="0.5" transform="translate(200 14) scale(1.35) translate(-200 -14)"><circle cx="200" cy="14" r="30" fill="none" stroke="#4ab8f0" stroke-width="1.4"></circle><circle cx="200" cy="14" r="7" fill="none" stroke="#4ab8f0" stroke-width="1.2"></circle><circle cx="200" cy="-4" r="6" fill="none" stroke="#4ab8f0" stroke-width="1"></circle><circle cx="182" cy="14" r="6" fill="none" stroke="#4ab8f0" stroke-width="1"></circle><circle cx="200" cy="32" r="6" fill="none" stroke="#4ab8f0" stroke-width="1"></circle><circle cx="187" cy="27" r="5" fill="none" stroke="#4ab8f0" stroke-width="1"></circle><circle cx="187" cy="1" r="5" fill="none" stroke="#4ab8f0" stroke-width="1"></circle></g><path d="M60 70 C 90 62, 110 70, 128 60" fill="none" stroke="rgba(74,184,240,0.35)" stroke-width="2"></path><g transform="translate(150 38) rotate(-8)"><rect x="-46" y="-26" width="92" height="52" rx="4" fill="#0e1016" stroke="#4ab8f0" stroke-width="1.6"></rect><rect x="-38" y="-20" width="76" height="14" rx="1.5" fill="url(#nx-zzscan)" stroke="rgba(74,184,240,0.5)" stroke-width="0.8"></rect><text x="-33" y="-10" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#eef2ff">CH-04</text><circle cx="31" cy="-13" r="2" fill="#ff5252"></circle><rect x="-26" y="-1" width="52" height="18" rx="3" fill="#05070b" stroke="rgba(74,184,240,0.5)" stroke-width="1"></rect><circle cx="-13" cy="8" r="6.5" fill="none" stroke="#4ab8f0" stroke-width="1.4"></circle><circle cx="13" cy="8" r="6.5" fill="none" stroke="#4ab8f0" stroke-width="1.4"></circle><path d="M-13 3 V13 M-18 8 H-8 M13 3 V13 M8 8 H18" stroke="rgba(74,184,240,0.6)" stroke-width="1"></path><rect x="-6" y="5" width="12" height="6" fill="rgba(74,184,240,0.25)"></rect><rect x="-30" y="20" width="6" height="3" fill="rgba(74,184,240,0.5)"></rect><rect x="24" y="20" width="6" height="3" fill="rgba(74,184,240,0.5)"></rect></g></g></svg>`,
+};
+
+// Progress across everything on the card: dailies + weeklies + cycle modes.
+function cardProgress(g, all) {
+  all = all || ld();
+  const dd = g.daily.filter((_, i)  => getv(null, g.id, 'daily', i, all)).length;
+  const wd = g.weekly.filter((_, i) => getv(null, g.id, 'weekly', i, all)).length;
+  const cd = g.endgameModes.filter(m => getCy(m.cycleKey)).length;
+  const total = g.daily.length + g.weekly.length + g.endgameModes.length;
+  const done  = dd + wd + cd;
+  return { dd, wd, cd, done, total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function currencyShort(gid) { return CONFIG.pulls?.[gid]?.currencyShort || ''; }
+const TAG_WORD = { res: 'resources', mat: 'materials', prog: 'progress', event: 'event', weekly: 'weekly', endgame: 'endgame' };
+
+// The one thing to do next on a card. Dailies first (highest currency
+// payoff, then list order); then the most urgent open cycle due within a
+// week; then the first open weekly. null = everything on the card is done.
+function nextObjective(g, all) {
+  all = all || ld();
+  const open = g.daily.map((t, i) => ({ t, i })).filter(x => !getv(null, g.id, 'daily', x.i, all));
+  if (open.length) {
+    open.sort((a, b) => (b.t.jade || 0) - (a.t.jade || 0) || a.i - b.i);
+    const x = open[0];
+    return { kind: 'daily', idx: x.i, text: x.t.t.split(' — ')[0], pay: x.t.jade ? `+${x.t.jade} ${currencyShort(g.id)}` : (TAG_WORD[x.t.tag] || '') };
+  }
+  const cyc = g.endgameModes
+    .filter(m => !getCy(m.cycleKey) && isCycleOpen(m.cycleKey))
+    .map(m => ({ m, d: CONFIG.cycles[m.cycleKey]?.type === 'weekly' ? 6 : daysUntilCycleEnds(m.cycleKey) }))
+    .filter(x => x.d !== null && x.d <= 7)
+    .sort((a, b) => a.d - b.d)[0];
+  if (cyc) return { kind: 'cycle', key: cyc.m.cycleKey, text: cyc.m.name.split(' (')[0], pay: cycleResetLabel(cyc.m.cycleKey), dailiesDone: true };
+  const wi = g.weekly.findIndex((t, i) => !getv(null, g.id, 'weekly', i, all) && !(t.unlocks && (daysUntil(t.unlocks) ?? 0) > 0));
+  if (wi >= 0) { const t = g.weekly[wi]; return { kind: 'weekly', idx: wi, text: t.t.split(' — ')[0], pay: t.jade ? `+${t.jade} ${currencyShort(g.id)}` : (TAG_WORD[t.tag] || ''), dailiesDone: true }; }
+  return null;
+}
+
+// Deadline chip (in the line under the name): whichever is sooner — the most
+// urgent uncleared open cycle (≤7d) or the patch end (≤3d).
+const CYCLE_SHORT = { hsr_moc: 'MoC', hsr_pf: 'PF', hsr_as: 'AS', hsr_aa: 'AA', ww_toa: 'ToA', ww_ww: 'Wastes', ww_em: 'Matrix',
+  czn_boh: 'BoH', czn_fso: 'FSO', zzz_shiyu: 'Shiyu', zzz_deadly: 'Assault' };
+function cardChip(g) {
+  const c = g.endgameModes
+    .filter(m => !getCy(m.cycleKey) && isCycleOpen(m.cycleKey) && CONFIG.cycles[m.cycleKey]?.type !== 'weekly')
+    .map(m => ({ m, d: daysUntilCycleEnds(m.cycleKey) }))
+    .filter(x => x.d !== null && x.d >= 0 && x.d <= 7)
+    .sort((a, b) => a.d - b.d)[0];
+  const p  = CONFIG.patches.find(x => x.game === g.id);
+  const pd = p ? daysUntil(p.ends) : null;
+  const patchSoon = pd !== null && pd >= 0 && pd <= 3;
+  if (patchSoon && (!c || pd <= c.d)) return { text: pd === 0 ? 'Ends today' : pd === 1 ? 'Ends tomorrow' : `Ends in ${pd}d`, hot: true };
+  if (c) return { text: `${CYCLE_SHORT[c.m.cycleKey] || c.m.name.split(' ')[0]} ${c.d === 0 ? 'today' : c.d + 'd'}`, hot: c.d <= 2 };
+  return null;
+}
+
+function meterHTML(g, done, total) {
+  const pct = total ? done / total * 100 : 0;
+  if (g.id === 'czn') {
+    return `<div class="m-czn">${Array.from({ length: total }, (_, i) => `<span class="${i < done ? 'on' : ''}${i === done - 1 ? ' last' : ''}"></span>`).join('')}</div>`;
+  }
+  if (g.id === 'ww') {
+    const path = 'M0 13 Q 11 1 22 13 T 44 13 T 66 13 T 88 13 T 110 13 T 132 13 T 154 13 T 176 13 T 198 13 T 220 13 T 242 13 T 264 13 T 286 13 T 308 13 T 330 13 T 352 13';
+    return `<div class="m-ww"><svg viewBox="0 0 356 26" preserveAspectRatio="none"><path d="${path}"/></svg>`
+      + `<svg class="on" viewBox="0 0 356 26" preserveAspectRatio="none" style="clip-path:inset(0 ${100 - pct}% 0 0)"><path d="${path}"/></svg>`
+      + (done ? `<i style="left:${pct}%"></i>` : '') + `</div>`;
+  }
+  if (g.id === 'hsr') {
+    const fill = total > 1 ? Math.max(0, done - 1) / (total - 1) * 100 : (done ? 100 : 0);
+    return `<div class="m-hsr"><div class="rail"></div><div class="rail on" style="width:${fill}%"></div><div class="st">`
+      + Array.from({ length: total }, (_, i) => `<span class="${i < done ? 'on' : ''}${i === done - 1 ? ' last' : ''}"></span>`).join('') + `</div></div>`;
+  }
+  return `<div class="m-zzz">${Array.from({ length: total }, (_, i) => `<span class="${i < done ? 'on' : ''}" style="height:${10 + Math.round(i * 16 / Math.max(1, total - 1))}px"></span>`).join('')}</div>`;
+}
+
 function buildCard(g, s) {
   const a   = `var(${g.accent})`, d = `var(${g.dim})`;
   const all = ld();
   const colPrefs   = getColPrefs();
   const collapsed  = colPrefs[g.id] !== undefined ? !!colPrefs[g.id] : g.priority !== 1;
-  let dd = 0, wd = 0;
-  g.daily.forEach((_,i)  => { if (getv(s,g.id,'daily',i,all))  dd++; });
-  g.weekly.forEach((_,i) => { if (getv(s,g.id,'weekly',i,all)) wd++; });
-  const total = g.daily.length + g.weekly.length;
-  const done  = dd + wd;
-  const pct   = Math.round(done / total * 100);
-  const isComplete = pct >= 100;
+  const pr = cardProgress(g, all);
+  const { dd, wd, cd } = pr;
+  const isComplete = pr.done >= pr.total;
 
-  const dl        = resolveDeadline(g.id);
-  const dlHTML    = dl.text ? `<div class="g-dl ${dl.soon?'soon':'ok'}">${dl.soon?'⚠ ':''}Ends ${dl.text}</div>` : '';
-  const resetHTML = g.resetNote ? `<div class="g-reset-note">${g.resetNote}</div>` : '';
-  const doneBadge = isComplete  ? `<span class="g-done-badge">✓ COMPLETE</span>` : '';
   const patch     = CONFIG.patches.find(p => p.game === g.id);
+  const dl        = resolveDeadline(g.id);
+  const subLine   = [patch?.version ? (g.id === 'czn' ? patch.version : 'v' + patch.version) : '', dl.text ? 'ends ' + dl.text.replace(/, \d{4}$/, '') : ''].filter(Boolean).join(' · ');
   const staleHTML = patch && (daysUntil(patch.ends) ?? 0) < 0
     ? `<div class="card-fresh-warn show">⚠ Patch data may be outdated</div>`
     : `<div class="card-fresh-warn"></div>`;
+  const chip = cardChip(g);
 
   const dailyHTML = g.daily.map((t, i) => {
     const ok = getv(s, g.id, 'daily', i, all);
     return `<div class="trow${ok?' done':''}" role="checkbox" tabindex="0" aria-checked="${ok}" onclick="togT('${g.id}','daily',${i},this,event)">
       <div class="tcheck"></div><span class="ttext">${t.t}</span>
       ${t.deadline ? `<span class="tdl">↯ ${t.deadline}</span>` : ''}
-      <span class="ttag tag-${t.tag}">${t.tag}</span></div>`;
+      ${t.jade ? `<span class="tpay">+${t.jade} ${currencyShort(g.id)}</span>` : ''}</div>`;
   }).join('');
 
-  const weeklyHTML = g.weekly.map((t, i) => {
+  // v5.23: repeated attempts ("X — attempt 1/5" … "5/5") render as ONE row
+  // with a tappable diamond per attempt. Storage is unchanged: each diamond
+  // is still its own weekly index, so spiralFull() and lifetime counts hold.
+  const attemptOf = t => /^(.*) — attempt (\d+)\/(\d+)$/.exec(t.t);
+  const grouped = new Set();
+  const weeklyRows = [];
+  g.weekly.forEach((t, i) => {
+    const m = attemptOf(t);
+    if (!m) { weeklyRows.push({ i }); return; }
+    if (grouped.has(m[1])) return;
+    grouped.add(m[1]);
+    weeklyRows.push({ group: m[1], idxs: g.weekly.map((u, j) => attemptOf(u)?.[1] === m[1] ? j : -1).filter(j => j >= 0) });
+  });
+  const pipRow = r => {
+    const n = r.idxs.filter(j => getv(s, g.id, 'weekly', j, all)).length;
+    return `<div class="trow trow-pips${n === r.idxs.length ? ' done' : ''}">
+      <span class="ttext">${r.group}<span class="tpips-n">${n}/${r.idxs.length}</span></span>
+      <span class="tpips" role="group" aria-label="${r.group} attempts">${r.idxs.map((j, k) => {
+        const ok = getv(s, g.id, 'weekly', j, all);
+        return `<button type="button" class="tpip${ok ? ' on' : ''}" aria-pressed="${ok}" aria-label="Attempt ${k + 1}${ok ? ', done' : ''}" onclick="togT('${g.id}','weekly',${j},this,event)"><i></i></button>`;
+      }).join('')}</span></div>`;
+  };
+  // v5.23: tags only where they say something the section doesn't already.
+  const weeklyHTML = weeklyRows.map(r => r.group ? pipRow(r) : weeklyRowHTML(g.weekly[r.i], r.i)).join('');
+  function weeklyRowHTML(t, i) {
     const ok = getv(s, g.id, 'weekly', i, all);
     const isLocked = t.unlocks && (daysUntil(t.unlocks) ?? 0) > 0;
+    const showTag  = ['mat', 'prog', 'event'].includes(t.tag);
     return `<div class="trow${ok?' done':''}${isLocked?' locked':''}" role="checkbox" tabindex="${isLocked?-1:0}" aria-checked="${ok}"${isLocked?' aria-disabled="true"':''} onclick="${isLocked?'':` togT('${g.id}','weekly',${i},this,event)`}">
       <div class="tcheck"></div><span class="ttext">${t.t}</span>
       ${t.deadline ? `<span class="tdl">↯ ${t.deadline}</span>` : ''}
       ${isLocked ? `<span class="tdl">Unlocks ${t.unlocks}</span>` : ''}
-      <span class="ttag tag-${t.tag}">${t.tag}</span></div>`;
-  }).join('');
+      ${t.jade ? `<span class="tpay">+${t.jade} ${currencyShort(g.id)}</span>` : ''}
+      ${showTag ? `<span class="ttag tag-${t.tag}">${t.tag}</span>` : ''}</div>`;
+  }
 
-  const cdone = g.endgameModes.filter(m => getCy(m.cycleKey)).length;
   const cycleHTML = g.endgameModes.map(m => {
     const cl       = getCy(m.cycleKey);
     // v5.20: an expired row (config not rolled yet) is locked — clearing it
@@ -974,38 +1091,43 @@ function buildCard(g, s) {
     return `<div class="cycle-row${cl?' cleared':''}${!unlocked?' locked':''}" role="checkbox" tabindex="${unlocked?0:-1}" aria-checked="${cl}"${unlocked?'':' aria-disabled="true"'} aria-label="${m.name}, ${lbl}" onclick="${unlocked?`togCy('${m.cycleKey}',this)`:''}">
       <div class="ccheck"></div>
       <span class="ctext">${m.name}</span>
-      <span class="cbadge" style="${urgent?'color:var(--danger)':''}">${lbl}</span>
+      <span class="cbadge" style="${urgent?'color:var(--danger)':''}">${urgent ? '⚠ ' : ''}${lbl}</span>
       ${!isCycleUnlocked(m.cycleKey) ? `<span class="cunlock">Unlocks ${CONFIG.cycles[m.cycleKey]?.unlocks}</span>` : ''}
     </div>`;
   }).join('');
 
-  return `<div class="game-card${collapsed?' collapsed':''}${isComplete?' done-card':''}" data-game="${g.id}" id="card-${g.id}" style="--accent:${a};--accent-dim:${d}">
-    <div class="game-top" role="button" tabindex="0" aria-expanded="${!collapsed}" aria-label="${g.name}" onclick="togCol('${g.id}')">
-      <div class="gtop-row">
-        <div>
-          <div class="g-pri">P${g.priority} Priority</div>
-          <div class="g-name">${g.name}</div>
-          <div class="g-patch">${resolvePatchLabel(g.id)}</div>
-          ${dlHTML}${resetHTML}
-          <div class="g-sum" id="gsum-${g.id}">${cardSummary(g)}</div>
+  const nx = nextObjective(g, all);
+  const nextHTML = nx
+    ? `<div class="gc-next">
+        <div class="gc-next-body">
+          <div class="gc-next-lbl">${nx.dailiesDone ? '<span class="gc-secured">Dailies secured</span> · Next' : 'Next objective'}</div>
+          <div class="gc-next-text">${nx.text}</div>
+          ${nx.pay ? `<div class="gc-next-pay">${nx.pay}</div>` : ''}
         </div>
-        <div class="g-right">
-          <div>
-            <div class="g-pct-num">${pct}%</div>
-            <div class="g-pct-sub">${done}/${total}</div>
-            ${doneBadge}
-          </div>
-          <div class="carr">▾</div>
+        <button type="button" class="gc-clear" onclick="clearNext('${g.id}')" aria-label="Clear: ${nx.text}">Clear</button>
+      </div>`
+    : `<div class="gc-next gc-done"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l6.5 3v4.5c0 3.8-2.7 6.4-6.5 7.5-3.8-1.1-6.5-3.7-6.5-7.5V4.5z" fill="rgba(74,222,128,0.15)" stroke="#4ade80" stroke-width="1.4"/><path d="M6 9l2.2 2.2L12.5 7" fill="none" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round"/></svg><span>Front secured</span></div>`;
+
+  return `<div class="game-card${collapsed?' collapsed':''}${isComplete?' done-card':''}" data-game="${g.id}" id="card-${g.id}" style="--accent:${a};--accent-dim:${d}">
+    ${CARD_ART[g.id] || ''}
+    <div class="game-top" role="button" tabindex="0" aria-expanded="${!collapsed}" aria-label="${g.name}, ${pr.pct}% — ${collapsed ? 'show' : 'hide'} checklist" onclick="togCol('${g.id}')">
+      <div class="gc-head">
+        <div class="gc-title">
+          <div class="g-pri">P${g.priority}</div>
+          <div class="g-name">${g.name}<span class="carr" aria-hidden="true">▾</span></div>
+          <div class="g-patch">${subLine}${chip ? ` · <span class="gc-chip${chip.hot ? ' hot' : ''}">${chip.hot ? '⚠ ' : ''}${chip.text}</span>` : ''}</div>
         </div>
       </div>
-      <div class="pbar"><div class="pfill" style="width:${pct}%;background:${a}"></div></div>
+      <div class="gc-meter" aria-hidden="true">${meterHTML(g, pr.done, pr.total)}</div>
+      <div class="gc-meta"><span>Daily ${dd}/${g.daily.length} · Weekly ${wd}/${g.weekly.length} · Clears ${cd}/${g.endgameModes.length}</span><span class="gc-pct">${pr.pct}%</span></div>
     </div>
+    ${nextHTML}
     ${staleHTML}
     <div class="task-body">
       <div class="tsec">Daily <span class="tcnt">${dd}/${g.daily.length}</span></div>
       <div class="tlist">${dailyHTML}</div>
       <div class="sdiv"></div>
-      <div class="tsec">Endgame Cycle Clears <span class="tcnt" id="cyc-${g.id}">${cdone}/${g.endgameModes.length}</span></div>
+      <div class="tsec">Endgame Cycle Clears <span class="tcnt" id="cyc-${g.id}">${cd}/${g.endgameModes.length}</span></div>
       ${cycleHTML}
       <div class="sdiv"></div>
       <div class="tsec">Weekly / Resources <span class="tcnt">${wd}/${g.weekly.length}</span></div>
@@ -1014,53 +1136,38 @@ function buildCard(g, s) {
   </div>`;
 }
 
-// ── INTERACTIONS ──
-function togT(gid, type, idx, el, ev) {
-  if (el.classList.contains('locked')) return;
-  const r = document.createElement('div'); r.className = 'ripple-el';
-  const rect = el.getBoundingClientRect();
-  r.style.left = (ev.clientX - rect.left - 10) + 'px';
-  r.style.top  = (ev.clientY - rect.top  - 10) + 'px';
-  el.appendChild(r); setTimeout(() => r.remove(), 400);
-
-  const s   = wsFull();
-  const cur = getv(s, gid, type, idx);
-  setv(gid, type, idx, !cur);
-  if (!cur) recordActivity();   // v5.22 (T1): only completions count
-  el.classList.toggle('done');
-  el.setAttribute('aria-checked', String(!cur));
-
-  const g   = GAMES.find(x => x.id === gid);
-  const a   = ld();
-  const wKey = wk(gid);
-  const s2  = {
-    [gid]: {
-      weekly: a[wKey]?.[gid]?.weekly || {},
-    }
-  };
-  const pct  = gamePct(g, s2);
-  const dailyDone  = g.daily.filter((_,i)  => getv(s2, g.id, 'daily',  i)).length;
-  const weeklyDone = g.weekly.filter((_,i) => {
-    return !!(a[wKey]?.[gid]?.weekly?.[i]);
-  }).length;
-  const done = dailyDone + weeklyDone;
-
-  const card = document.getElementById('card-' + gid);
-  if (card) {
-    const pn = card.querySelector('.g-pct-num'); if (pn) pn.textContent = pct + '%';
-    const ps = card.querySelector('.g-pct-sub'); if (ps) ps.textContent = done + '/' + (g.daily.length + g.weekly.length);
-    const pf = card.querySelector('.pfill');     if (pf) pf.style.width = pct + '%';
-    const wSec = card.querySelectorAll('.tsec .tcnt');
-    if (wSec.length >= 3) wSec[2].textContent = weeklyDone + '/' + g.weekly.length;
-    if (pct >= 100) card.classList.add('done-card');
-    else            card.classList.remove('done-card');
-  }
+function rerenderCard(gid) {
+  const g  = GAMES.find(x => x.id === gid);
+  const el = document.getElementById('card-' + gid);
+  if (!g || !el || !('outerHTML' in el)) return;
+  el.outerHTML = buildCard(g, wsFull());
+}
+// Everything that follows a completion or un-completion, in one place.
+function afterChange(gid) {
+  rerenderCard(gid);
   updateGlobals(); buildTodayPanel(); checkAllAchievements(); updateLT();
   updateCurrencyEarned(gid); refreshCardSummary(gid);
+  if (document.getElementById('view-calendar')?.classList.contains('active')) { renderWeekStrip(); renderWsDayDetail(); }
+  if (document.getElementById('sessionOverlay')?.classList.contains('open')) refreshSessionList();
+}
+// The card's Clear button: completes whatever nextObjective() points at.
+function clearNext(gid) {
+  const g  = GAMES.find(x => x.id === gid);
+  const nx = g && nextObjective(g);
+  if (!nx) return;
+  if (nx.kind === 'cycle') { togCy(nx.key); return; }
+  setv(gid, nx.kind, nx.idx, true);
+  recordActivity();
+  afterChange(gid);
+}
 
-  if (document.getElementById('sessionOverlay')?.classList.contains('open')) {
-    refreshSessionList();
-  }
+// ── INTERACTIONS ──
+function togT(gid, type, idx, el, ev) {
+  if (el?.classList?.contains('locked')) return;
+  const cur = getv(null, gid, type, idx);
+  setv(gid, type, idx, !cur);
+  if (!cur) recordActivity();   // v5.22 (T1): only completions count
+  afterChange(gid);             // v5.23: re-render the card
 }
 
 // ── CYCLE CLEAR RECORDER ──
@@ -1088,37 +1195,13 @@ function recordCycleClear(cycleKey) {
 
 function togCy(k, el) {
   if (isCycleExpired(k)) return;   // v5.20: see buildCard — row is locked
-  const cyConf   = CONFIG.cycles[k];
-  const isWeekly = cyConf?.type === 'weekly';
-  const wasCleared = getCy(k);
-  const nowCleared = !wasCleared;
-
+  const isWeekly   = CONFIG.cycles[k]?.type === 'weekly';
+  const nowCleared = !getCy(k);
   if (isWeekly) setCyWeekly(k, nowCleared);
   else          setCy(k, nowCleared);
-
-  el.classList.toggle('cleared');
-  el.setAttribute('aria-checked', String(nowCleared));
-
   if (nowCleared) { recordCycleClear(k); recordActivity(); }
-
-  buildTodayPanel(); updateGlobals(); checkAllAchievements(); updateLT();
-  const g = GAMES.find(g => g.endgameModes.some(m => m.cycleKey === k));
-  if (g) {
-    refreshCardSummary(g.id);
-    const cnt  = g.endgameModes.filter(m => getCy(m.cycleKey)).length;
-    const cnt2 = document.getElementById('cyc-' + g.id);
-    if (cnt2) cnt2.textContent = cnt + '/' + g.endgameModes.length;
-  }
-
-  // v5.14: re-render week strip so bar heights update immediately after toggle
-  if (document.getElementById('view-calendar')?.classList.contains('active')) {
-    renderWeekStrip();
-    renderWsDayDetail();
-  }
-
-  if (document.getElementById('sessionOverlay')?.classList.contains('open')) {
-    refreshSessionList();
-  }
+  const gid = cycleGame(k);
+  if (gid) afterChange(gid);
 }
 
 // v5.20 (F8): collapse prefs live in their own key, not the week bucket
@@ -1349,76 +1432,29 @@ function sessionExpandDaily(blockEl) {
 function sessionToggleDaily(gid, idx, el) {
   if (el.classList.contains('sm-completing')) return;
   el.classList.add('sm-completing');
-
   setv(gid, 'daily', idx, true);
   recordActivity();   // v5.22 (T1)
-
-  const card = document.getElementById('card-' + gid);
-  if (card) {
-    const trows = card.querySelectorAll('.tlist .trow');
-    const g = GAMES.find(x => x.id === gid);
-    if (g && trows[idx]) {
-      trows[idx].classList.add('done');
-      trows[idx].setAttribute('aria-checked', 'true');
-      const chk = trows[idx].querySelector('.tcheck');
-      if (chk) { chk.style.borderColor = 'var(--accent)'; chk.style.background = 'var(--accent)'; }
-    }
-
-    const s2  = wsFull();
-    const pct  = gamePct(g, s2);
-    const done = g.daily.filter((_,i) => getv(s2,g.id,'daily',i)).length +
-                 g.weekly.filter((_,i) => getv(s2,g.id,'weekly',i)).length;
-    const pn = card.querySelector('.g-pct-num'); if (pn) pn.textContent = pct + '%';
-    const ps = card.querySelector('.g-pct-sub'); if (ps) ps.textContent = done + '/' + (g.daily.length + g.weekly.length);
-    const pf = card.querySelector('.pfill');     if (pf) pf.style.width = pct + '%';
-    if (pct >= 100) card.classList.add('done-card');
-    else            card.classList.remove('done-card');
-  }
-
+  rerenderCard(gid);
   updateGlobals(); buildTodayPanel(); checkAllAchievements(); updateLT();
-  updateCurrencyEarned(gid); refreshCardSummary(gid);
-
+  updateCurrencyEarned(gid);
   setTimeout(() => { renderSessionList(); updateSessionCountdowns(); }, 350);
 }
 
 function sessionToggleCycle(cycleKey, btn) {
   if (btn.classList.contains('sm-completing')) return;
   btn.classList.add('sm-completing');
-
   const item = btn.closest('.sm-item');
   if (item) item.classList.add('sm-bloom');
-
   if (isCycleExpired(cycleKey)) { btn.classList.remove('sm-completing'); return; }
-  const cyConf   = CONFIG.cycles[cycleKey];
-  const isWeekly = cyConf?.type === 'weekly';
-
-  if (isWeekly) setCyWeekly(cycleKey, true);
-  else          setCy(cycleKey, true);
-
+  if (CONFIG.cycles[cycleKey]?.type === 'weekly') setCyWeekly(cycleKey, true);
+  else                                            setCy(cycleKey, true);
   // v5.16: shared writer — see recordCycleClear() and HANDOFF §8
   recordCycleClear(cycleKey);
   recordActivity();   // v5.22 (T1)
-  const g = GAMES.find(g => g.endgameModes.some(m => m.cycleKey === cycleKey));
-
+  const gid = cycleGame(cycleKey);
+  if (gid) rerenderCard(gid);
   buildTodayPanel(); updateGlobals(); checkAllAchievements(); updateLT();
-  if (g) {
-    refreshCardSummary(g.id);
-    const cycleRows = document.querySelectorAll(`#card-${g.id} .cycle-row`);
-    cycleRows.forEach(row => {
-      const onclick = row.getAttribute('onclick') || '';
-      if (onclick.includes(cycleKey)) { row.classList.add('cleared'); row.setAttribute('aria-checked', 'true'); }
-    });
-    const cnt  = g.endgameModes.filter(m => getCy(m.cycleKey)).length;
-    const cnt2 = document.getElementById('cyc-' + g.id);
-    if (cnt2) cnt2.textContent = cnt + '/' + g.endgameModes.length;
-  }
-
-  // v5.14: re-render week strip if calendar tab is open
-  if (document.getElementById('view-calendar')?.classList.contains('active')) {
-    renderWeekStrip();
-    renderWsDayDetail();
-  }
-
+  if (document.getElementById('view-calendar')?.classList.contains('active')) { renderWeekStrip(); renderWsDayDetail(); }
   setTimeout(() => {
     if (item) item.classList.add('sm-slideout');
     setTimeout(() => { renderSessionList(); updateSessionCountdowns(); }, 500);
@@ -2633,10 +2669,27 @@ updateLT();
 initSyncStatus();
 setTimeout(initDebugLongPress, 500);
 
+// v5.23: updates land on the FIRST open after a push. Before, the cached
+// shell was served and the new one only appeared on the launch after that.
+// The page asks for an update on load and whenever it comes back to the
+// foreground; when a new worker takes control it reloads once. The very
+// first install (no previous controller) does not reload.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/czn-ops-theory/sw.js')
-      .then(reg => console.log('NEXUS SW registered:', reg.scope))
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('/czn-ops-theory/sw.js', { updateViaCache: 'none' })
+      .then(reg => {
+        reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+      })
       .catch(err => console.log('SW registration failed:', err));
   });
 }
