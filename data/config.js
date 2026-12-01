@@ -1,15 +1,39 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
 // Last verified: 2026-11-30
-// Next review: 2026-12-01 (ZZZ 3.3 ends — 3.4 "The Finality of the Day"
-//   Dec 2: roll zzz patch row, add Robin free-login row). Then
-//   2026-12-02 (BIG CZN pass — Phase 3/Dahlia, Rossweisse + Blazebell +
-//   Carnival close, FSO/BoH roll), 2026-12-03 (zzz_deadly last day),
-//   2026-12-07 (ww_toa), 2026-12-11 (zzz_shiyu, DERIVED), 2026-12-14
-//   (hsr_moc -> next MoC "Echo of Darkness" Dec 14 - Jan 25), 2026-12-21
-//   (WW 3.8 end + ww_ww/ww_em — 4.0 CONFIRMED Dec 22), 2026-12-22 (HSR
-//   4.7 end, 4.8 still unannounced — ESTIMATE), ~2026-12-23 (CZN S5 end,
-//   DERIVED), 2026-12-28 (hsr_as), 2027-01-11 (hsr_pf).
+// Next review: 2026-12-02 (BIG CZN pass — Phase 3/Dahlia, Rossweisse +
+//   Blazebell + Carnival close, FSO/BoH roll; also REMOVE ev_zzz_33login,
+//   last day Dec 1). Then 2026-12-03 (zzz_deadly last day — 3.4 cycle
+//   dates), 2026-12-07 (ww_toa), 2026-12-11 (zzz_shiyu, DERIVED),
+//   2026-12-14 (hsr_moc -> next MoC "Echo of Darkness" Dec 14 - Jan 25),
+//   2026-12-21 (WW 3.8 end + ww_ww/ww_em — 4.0 CONFIRMED Dec 22),
+//   2026-12-22 (HSR 4.7 end, 4.8 still unannounced — ESTIMATE),
+//   ~2026-12-23 (CZN S5 end, DERIVED), 2026-12-28 (hsr_as), 2027-01-11
+//   (hsr_pf), 2027-01-12 (ZZZ 3.4 end ESTIMATE + Robin claim).
+//
+// 2026-12-01 ZZZ 3.4 roll (prepared 2026-11-30 for merge after the Dec 1
+// reset — 3.3 is live until Dec 2 06:00 UTC+8 = Dec 1 22:00 UTC):
+//   - zzz patch row: 3.3 "Journey to the Sky" -> 3.4 "The Finality of
+//     the Day". Live Dec 2 06:00 UTC+8 (HoYoverse update notice via
+//     APKPure; Game8, u7buy agree on Dec 2). Ends 2027-01-12 — ESTIMATE:
+//     Sunbringer/Robin/Alice channels close Jan 12 14:59 server (Game8,
+//     Timesaver), but no source prints the 3.4 END date and Kafka's
+//     channel runs to Jan 21. Re-verify at the 3.5 announcement; if 3.4
+//     runs to ~Jan 21, move the row and ev_zzz_34robin together.
+//   - ev_zzz_34robin ADDED (critical): free S-Rank Robin for logging in
+//     during the 3.4 event period (official Intel Report via Timesaver;
+//     RerollGacha, u7buy). Claim deadline NOT published — ends set to
+//     Jan 12 (her channel close) as the safe early bound. extra: '1
+//     limited S-Rank', no pulls value.
+//   - ev_zzz_33login KEPT: Dec 1 is its last day (03:59 server Dec 2);
+//     removing it before the Operator's merge would hide a live claim.
+//     Remove on the Dec 2 pass.
+//   Confirmed unchanged: zzz_shiyu (Dec 11), zzz_deadly (Dec 3), all
+//   other patch rows, cycles and events.
+// Sources (2026-11-30): APKPure (3.3 end notice 2026/12/02 06:00 UTC+8),
+//   Game8 (3.4 release/Robin banner), Timesaver (3.4 banners, Intel
+//   Report quote), u7buy + RerollGacha (free Robin), EarlyGG (no official
+//   end date for the Robin promotion).
 //
 // 2026-11-30 data pass (scheduled check — zzz_shiyu had expired Nov 27):
 //   - zzz_shiyu: 2026-11-27 -> 2026-12-11. Icy Veins confirms the Nov 27
@@ -212,9 +236,10 @@ const CONFIG = {
     // HSR 4.7 "Now, Lay Laughter to All Stars" — NA Nov 10 / server Nov 11.
     // Ends Dec 22 NA (free-claim window closes Dec 23 05:59 UTC+8).
     { game: 'hsr', version: '4.7', label: 'VER 4.7 — NOW, LAY LAUGHTER TO ALL STARS', ends: '2026-12-22', resetDay: 1 },
-    // ZZZ 3.3 "Journey to the Sky" — live Oct 21, 42 days, ends Dec 2
-    // UTC+8 = Dec 1 Americas. Phase 2 (Severian) Nov 11 - Dec 1.
-    { game: 'zzz', version: '3.3', label: 'VER 3.3 — JOURNEY TO THE SKY', ends: '2026-12-01', resetDay: 1 },
+    // ZZZ 3.4 "The Finality of the Day" — live Dec 2 06:00 UTC+8 (Dec 1
+    // evening Americas). Phase 1 Sunbringer + Robin to Jan 12 14:59 server;
+    // Kafka + Alice from Jan 1. End Jan 12 is an ESTIMATE — see header.
+    { game: 'zzz', version: '3.4', label: 'VER 3.4 — THE FINALITY OF THE DAY', ends: '2027-01-12', resetDay: 1 },
   ],
 
   cycles: {
@@ -277,8 +302,10 @@ const CONFIG = {
     // Dec 22 21:59 UTC (HoYoverse Opening Gifts notice via Timesaver).
     { id: 'ev_hsr_47free', game: 'hsr', tier: 'critical', name: 'v4.7 Free Limited 5★ — Acheron / Imbibitor Lunae / Jing Yuan', ends: '2026-12-22', desc: 'Log in to claim ONE free limited 5★ (Acheron, Dan Heng • Imbibitor Lunae, or Jing Yuan) + a free Affinitive Eidolon for the same three, a Golden Companion Spirit, and 20 Star Rail Special Passes', currency: { type: 'jade', amount: 0, pulls: 20, extra: '1 limited 5★', note: 'Closes Dec 23 05:59 UTC+8 (Dec 22 evening NA) — highest-value claim of the patch' } },
 
-    // ── ZZZ ── v3.3 "Journey to the Sky", ends Dec 1 Americas.
+    // ── ZZZ ── v3.3 login rows end Dec 1 Americas (remove Dec 2).
     { id: 'ev_zzz_33login', game: 'zzz', tier: 'critical', name: 'v3.3 Check-ins — 10 Master Tapes + 10 Boopons', ends: '2026-12-01', desc: 'All-New Program: log in any 7 days for 10 Encrypted Master Tapes. "En-Nah" Into Your Lap (from Nov 11): any 7 days for 10 Boopons. Both end Dec 1 03:59 server', currency: { type: 'polychrome', amount: 0, pulls: 10, note: '10 free limited pulls — 7 logins needed, do not leave it to the last week' } },
+    // v3.4 "The Finality of the Day" (Dec 2). HSR collab: free Robin.
+    { id: 'ev_zzz_34robin', game: 'zzz', tier: 'critical', name: 'v3.4 Free S-Rank — Robin (HSR collab)', ends: '2027-01-12', desc: 'Log in during the 3.4 event period to claim the limited S-Rank Agent Robin (Ether / Defense) with her level-up materials and a Drive Disc set. Claim deadline unpublished — tracked to her channel close, Jan 12 14:59 server', currency: { type: 'polychrome', amount: 0, extra: '1 limited S-Rank', note: 'Free limited Agent — claim on the first login of 3.4, do not wait for the deadline' }, claim: true },
   ],
 
   pulls: {
