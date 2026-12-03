@@ -1,14 +1,39 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-12-02
-// Next review: 2026-12-03 (zzz_deadly last day — next Deadly Assault
-//   cycle dates). Then 2026-12-07 (ww_toa), 2026-12-11 (zzz_shiyu,
-//   DERIVED), 2026-12-14 (hsr_moc -> next MoC "Echo of Darkness" Dec 14 -
-//   Jan 25), 2026-12-21 (WW 3.8 end + ww_ww/ww_em — 4.0 CONFIRMED Dec 22),
-//   2026-12-22 (HSR 4.7 end + ev_hsr_47free, 4.8 still unannounced —
-//   ESTIMATE), 2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia), 2026-12-27
+// Last verified: 2026-12-03
+// Next review: 2026-12-07 (ww_toa — Hazard Zone 28-day reset; next
+//   window to ~Jan 4, DERIVED). Then 2026-12-11 (zzz_shiyu, DERIVED),
+//   2026-12-14 (hsr_moc -> next MoC "Echo of Darkness" Dec 14 - Jan 25),
+//   2026-12-17 (zzz_deadly last day, DERIVED), 2026-12-21 (WW 3.8 end +
+//   ww_ww/ww_em + ev_ww_38/38comp — 4.0 CONFIRMED Dec 22), 2026-12-22
+//   (HSR 4.7 end + ev_hsr_47free, 4.8 still unannounced — ESTIMATE),
+//   2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia), 2026-12-27
 //   (czn_boh), 2026-12-28 (hsr_as), 2027-01-03 (czn_fso, Game8 only),
 //   2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp).
+//
+// 2026-12-03 data pass (scheduled — zzz_deadly last day today; stacked
+// on the unmerged 2026-12-02 pass, PR #41):
+//   - zzz_deadly: 2026-12-03 -> 2026-12-17. Current rotation Nov 20 -
+//     Dec 4, next reset Fri Dec 4 on the two-week cycle (GameMarket,
+//     updated Nov 22; Icy Veins: "resets every 2 weeks on Friday"). New
+//     window Dec 4 - Dec 18 04:00 server -> LAST DAY Dec 17. DERIVED from
+//     the 14-day Friday cadence — no source yet prints the Dec 18 reset.
+//   - ev_ww_38comp ADDED (critical): v3.8 update compensation Astrite
+//     x300 + Crystal Solvent x2 (accounts with mail unlocked before
+//     Nov 12 04:00 UTC+8), claimable until the next update -> ends
+//     2026-12-21 (Buffget, citing Kuro's 2026-11-07/09 notices). amount:
+//     300 (Ledger ~1.9 pulls). Was missing from the 11-12 pass.
+//   - ev_ww_38 desc: Whither the Wind login Dec 7 04:00 - Dec 21 03:59
+//     server (Union Lv. 8) re-confirmed (Buffget). No date change.
+//   - HSR 4.8: still no official date. u7buy cites the 4.7 notice ending
+//     4.7 at Dec 23 06:00 UTC+8 -> Dec 22 NA row stays (ESTIMATE). 4.8 =
+//     ZZZ crossover (Ellen Joe / Astra Yao); any free unit unconfirmed.
+//   Confirmed unchanged: all four patch rows, hsr_moc/pf/as/aa, ww_toa
+//   (Dec 7 = 28-day Hazard Zone cadence)/ww/em, czn_boh/fso, zzz_shiyu,
+//   all other events, pulls/weeklyYields/resetTimes.
+// Sources (2026-12-03): GameMarket (ZZZ Deadly Assault rotation), Icy
+//   Veins (DA cadence), Buffget (WW 3.8 key dates/compensation), u7buy
+//   (HSR 4.8 + ZZZ 3.4 banners), Game8 (WW ToA Hazard Zone cadence).
 //
 // 2026-12-02 data pass (CZN Phase 3 + ZZZ 3.4 confirmation):
 //   CZN — Season 5 Phase 3 "Dahlia" live Dec 2 (maintenance 00:00-05:00 UTC).
@@ -251,7 +276,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-12-02',
+  lastVerified: '2026-12-03',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -312,10 +337,11 @@ const CONFIG = {
     // ZZZ v3.3 "Journey to the Sky" live Oct 21, closes Dec 1/2.
     // Shiyu Critical: window Nov 27 - Dec 11, tracks NEXT RESET date per
     //   this key's convention (every other Friday; Dec 11 DERIVED).
-    // Deadly Assault: cycle Nov 20 - Dec 4 (GuildMeta), tracks LAST DAY per
-    //   this key's convention -> Dec 3. Next reset Fri Dec 4.
+    // Deadly Assault: cycle Dec 4 - Dec 18 04:00 server (14-day Friday
+    //   cadence; Nov 20 - Dec 4 per GameMarket/GuildMeta), tracks LAST DAY
+    //   per this key's convention -> Dec 17 DERIVED.
     zzz_shiyu:  { ends: '2026-12-11', type: 'date',   label: 'Shiyu Defense / Critical Node' },
-    zzz_deadly: { ends: '2026-12-03', type: 'date',   label: 'Deadly Assault' },
+    zzz_deadly: { ends: '2026-12-17', type: 'date',   label: 'Deadly Assault' },
     zzz_hollow: { ends: 'weekly',     type: 'weekly', label: 'Hollow Zero / Operation Matrix' },
   },
 
@@ -327,7 +353,11 @@ const CONFIG = {
     // ── WW ── v3.8 "Lilies in a Dying Dream", Nov 12 - Dec 21.
     // Lahai-Roi Blocks (Nov 19 - Dec 3), Dreamfield Odyssey (Dec 3 - 21),
     // Whither the Wind login (Dec 7 - 21) open later — check in-game.
-    { id: 'ev_ww_38',      game: 'ww',  tier: 'standard', claim: true, name: 'v3.8 Events — Unwritten Dreams / Bygone Dreams login', ends: '2026-12-21', desc: 'Second Coming of Solaris: Unwritten Dreams, Gifts of Bygone Dreams (7-day login), Gifts of Starpath, Tactical Hologram: Calamity Effigy. Later: Lahai-Roi Blocks Nov 19, Dreamfield Odyssey + Lollo Campaign Dec 3, Whither the Wind Dec 7', currency: { type: 'astrite', amount: 0, note: 'Patch-length; 7-day login can be claimed on any 7 days before Dec 21' } },
+    { id: 'ev_ww_38',      game: 'ww',  tier: 'standard', claim: true, name: 'v3.8 Events — Unwritten Dreams / Bygone Dreams login', ends: '2026-12-21', desc: 'Second Coming of Solaris: Unwritten Dreams, Gifts of Bygone Dreams (7-day login), Gifts of Starpath, Tactical Hologram: Calamity Effigy. Later: Lahai-Roi Blocks Nov 19, Dreamfield Odyssey + Lollo Campaign Dec 3, Whither the Wind login Dec 7 - Dec 21 (Union Lv. 8)', currency: { type: 'astrite', amount: 0, note: 'Patch-length; 7-day login can be claimed on any 7 days before Dec 21' } },
+
+    // v3.8 update compensation (Kuro notice via Buffget) — mail claim,
+    // valid until the next update (4.0, Dec 22) -> last day Dec 21.
+    { id: 'ev_ww_38comp', game: 'ww', tier: 'critical', name: 'v3.8 Update Compensation — 300 Astrite', ends: '2026-12-21', desc: 'Astrite x300 + Crystal Solvent x2 by mail for Rovers who unlocked mail before Nov 12 04:00 UTC+8. Claimable until the next update (4.0, Dec 22)', currency: { type: 'astrite', amount: 300, note: 'Free 300 Astrite — claim from mail before 4.0 lands' } },
 
     // ── HSR ── v4.7 "Now, Lay Laughter to All Stars": NA Nov 10.
     // Free claims all share one window, ending Dec 23 05:59 UTC+8 =
