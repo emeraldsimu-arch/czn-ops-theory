@@ -1,15 +1,75 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-11-30
-// Next review: 2026-12-02 (BIG CZN pass — Phase 3/Dahlia, Rossweisse +
-//   Blazebell + Carnival close, FSO/BoH roll; also REMOVE ev_zzz_33login,
-//   last day Dec 1). Then 2026-12-03 (zzz_deadly last day — 3.4 cycle
-//   dates), 2026-12-07 (ww_toa), 2026-12-11 (zzz_shiyu, DERIVED),
+// Last verified: 2026-12-03
+// Next review: 2026-12-07 (ww_toa — Hazard Zone 28-day reset; next
+//   window to ~Jan 4, DERIVED). Then 2026-12-11 (zzz_shiyu, DERIVED),
 //   2026-12-14 (hsr_moc -> next MoC "Echo of Darkness" Dec 14 - Jan 25),
-//   2026-12-21 (WW 3.8 end + ww_ww/ww_em — 4.0 CONFIRMED Dec 22),
-//   2026-12-22 (HSR 4.7 end, 4.8 still unannounced — ESTIMATE),
-//   ~2026-12-23 (CZN S5 end, DERIVED), 2026-12-28 (hsr_as), 2027-01-11
-//   (hsr_pf), 2027-01-12 (ZZZ 3.4 end ESTIMATE + Robin claim).
+//   2026-12-17 (zzz_deadly last day, DERIVED), 2026-12-21 (WW 3.8 end +
+//   ww_ww/ww_em + ev_ww_38/38comp — 4.0 CONFIRMED Dec 22), 2026-12-22
+//   (HSR 4.7 end + ev_hsr_47free, 4.8 still unannounced — ESTIMATE),
+//   2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia), 2026-12-27
+//   (czn_boh), 2026-12-28 (hsr_as), 2027-01-03 (czn_fso, Game8 only),
+//   2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp).
+//
+// 2026-12-03 data pass (scheduled — zzz_deadly last day today; stacked
+// on the unmerged 2026-12-02 pass, PR #41):
+//   - zzz_deadly: 2026-12-03 -> 2026-12-17. Current rotation Nov 20 -
+//     Dec 4, next reset Fri Dec 4 on the two-week cycle (GameMarket,
+//     updated Nov 22; Icy Veins: "resets every 2 weeks on Friday"). New
+//     window Dec 4 - Dec 18 04:00 server -> LAST DAY Dec 17. DERIVED from
+//     the 14-day Friday cadence — no source yet prints the Dec 18 reset.
+//   - ev_ww_38comp ADDED (critical): v3.8 update compensation Astrite
+//     x300 + Crystal Solvent x2 (accounts with mail unlocked before
+//     Nov 12 04:00 UTC+8), claimable until the next update -> ends
+//     2026-12-21 (Buffget, citing Kuro's 2026-11-07/09 notices). amount:
+//     300 (Ledger ~1.9 pulls). Was missing from the 11-12 pass.
+//   - ev_ww_38 desc: Whither the Wind login Dec 7 04:00 - Dec 21 03:59
+//     server (Union Lv. 8) re-confirmed (Buffget). No date change.
+//   - HSR 4.8: still no official date. u7buy cites the 4.7 notice ending
+//     4.7 at Dec 23 06:00 UTC+8 -> Dec 22 NA row stays (ESTIMATE). 4.8 =
+//     ZZZ crossover (Ellen Joe / Astra Yao); any free unit unconfirmed.
+//   Confirmed unchanged: all four patch rows, hsr_moc/pf/as/aa, ww_toa
+//   (Dec 7 = 28-day Hazard Zone cadence)/ww/em, czn_boh/fso, zzz_shiyu,
+//   all other events, pulls/weeklyYields/resetTimes.
+// Sources (2026-12-03): GameMarket (ZZZ Deadly Assault rotation), Icy
+//   Veins (DA cadence), Buffget (WW 3.8 key dates/compensation), u7buy
+//   (HSR 4.8 + ZZZ 3.4 banners), Game8 (WW ToA Hazard Zone cadence).
+//
+// 2026-12-02 data pass (CZN Phase 3 + ZZZ 3.4 confirmation):
+//   CZN — Season 5 Phase 3 "Dahlia" live Dec 2 (maintenance 00:00-05:00 UTC).
+//   - ev_czn_rossweisse, ev_czn_blazebell, ev_czn_carnival REMOVED: all
+//     closed at the Dec 2 maintenance (last day Dec 1 Americas).
+//   - ev_czn_dahlia ADDED (standard): Dahlia & Edelyn rate-up "12/02 after
+//     the maintenance – 12/23 before the maintenance" -> ends 2026-12-23
+//     CONFIRMED (official 12/02 Update Notice via czn.gg; PR Newswire/Inven
+//     Global, Dot Esports agree). Not seasonal — she joins the Normal
+//     Combatant Rescue pool afterward, hence standard, not critical.
+//   - czn_boh: 2026-12-02 -> 2026-12-27 CONFIRMED. New Basin "Dimensional
+//     Twilight" Dec 2 after maintenance - Dec 27 18:00 UTC, extended from
+//     21 to 26 days (official 12/02 Update Notice via czn.gg).
+//   - czn_fso: 2026-12-02 -> 2027-01-03. Game8's event list prints the
+//     current FSO as Nov 11 2026 - Jan 03 2027 — single third-party source,
+//     official notice not reachable. Re-verify ~Dec 23.
+//   - CZN S5 patch row Dec 23 kept, still DERIVED — but now strongly backed:
+//     Phase 3 is the final S5 story chapter, and the Dahlia banner, Dahlia
+//     celebration event and Great Rift Second Half all end Dec 23 before
+//     maintenance.
+//   ZZZ —
+//   - ev_zzz_33login REMOVED (last day Dec 1).
+//   - zzz patch row 2027-01-12 now CONFIRMED: official 3.4 update
+//     announcement — "will run for 42 days, ending on 2027/01/13 06:00
+//     (UTC+8)" = Jan 12 16:00 CT (patchbot mirror of the HoYoverse notice).
+//   - ev_zzz_34comp ADDED (critical): Server Update Compensation Polychrome
+//     x300, Inter-Knot Lv. 4 before 2026/12/02 06:00 UTC+8, claimable until
+//     the end of 3.4 -> ends 2027-01-12. amount: 300 (Ledger = ~1.9 pulls).
+//   - ev_zzz_34robin unchanged: claim deadline still unpublished; Jan 12
+//     now equals the confirmed version end, so it stays the safe bound.
+//   Confirmed unchanged: WW/HSR patch rows, all HSR/WW/ZZZ cycles, ev_ww_38,
+//   ev_hsr_47free, pulls/weeklyYields/resetTimes.
+// Sources (2026-12-02): czn.gg (official 12/02 Update Notice + maintenance
+//   notice mirror), PR Newswire / Inven Global / Dot Esports (CZN Phase 3),
+//   Game8 (CZN event list — FSO end), patchbot.io (official ZZZ 3.4 update
+//   announcement mirror).
 //
 // 2026-12-01 ZZZ 3.4 roll (prepared 2026-11-30 for merge after the Dec 1
 // reset — 3.3 is live until Dec 2 06:00 UTC+8 = Dec 1 22:00 UTC):
@@ -216,7 +276,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-11-30',
+  lastVerified: '2026-12-03',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -228,7 +288,8 @@ const CONFIG = {
   patches: [
     // CZN: Season 5 "A Promise Upon the Snow" — 1st anniversary season.
     // Phase 1 Rossweisse (Oct 21), Phase 2 Blazebell (Nov 11 - Dec 2),
-    // Phase 3 Dahlia (Dec 2). End Dec 23 DERIVED — see header.
+    // Phase 3 Dahlia (Dec 2, final S5 chapter). End Dec 23 DERIVED — every
+    // Phase 3 window closes Dec 23 before maintenance; see header.
     { game: 'czn', version: 'S5', label: 'SEASON 5 — A PROMISE UPON THE SNOW', ends: '2026-12-23', resetDay: 0 },
     // WW 3.8 "Lilies in a Dying Dream" — Nov 12 11:00 UTC+8 (Nov 11 PT).
     // Phase 1 Lily to Dec 3 09:59 UTC+8, then Phase 2. Ends Dec 21.
@@ -238,7 +299,8 @@ const CONFIG = {
     { game: 'hsr', version: '4.7', label: 'VER 4.7 — NOW, LAY LAUGHTER TO ALL STARS', ends: '2026-12-22', resetDay: 1 },
     // ZZZ 3.4 "The Finality of the Day" — live Dec 2 06:00 UTC+8 (Dec 1
     // evening Americas). Phase 1 Sunbringer + Robin to Jan 12 14:59 server;
-    // Kafka + Alice from Jan 1. End Jan 12 is an ESTIMATE — see header.
+    // Kafka + Alice from Jan 1. Ends 2027/01/13 06:00 UTC+8 = Jan 12
+    // 16:00 CT — CONFIRMED by the official 3.4 update announcement.
     { game: 'zzz', version: '3.4', label: 'VER 3.4 — THE FINALITY OF THE DAY', ends: '2027-01-12', resetDay: 1 },
   ],
 
@@ -263,47 +325,47 @@ const CONFIG = {
     ww_em:      { ends: '2026-12-21', type: 'patch',  label: 'Endstate Matrix (v3.8 phase)' },
     ww_tg:      { ends: 'weekly',     type: 'weekly', label: 'Fantasies of Thousand Gateways' },
 
-    // CZN — Season 5, Phase 2 live since Nov 11.
-    // BoH: NEW Basin opened Nov 11 for the Phase 2 window -> Dec 2.
-    // FSO: NEW season opened Nov 11 (Aavarck, Suppressed Servant, Woman
-    //   Within the Fog). Rolls on the 3-week phase boundary -> Dec 2.
-    //   DERIVED, no published end date.
-    czn_boh:    { ends: '2026-12-02', type: 'date',   label: 'Basin of Hyperspace' },
-    czn_fso:    { ends: '2026-12-02', type: 'date',   label: 'Full-Scale Offensive' },
+    // CZN — Season 5, Phase 3 live since Dec 2.
+    // BoH: NEW Basin "Dimensional Twilight" Dec 2 - Dec 27 18:00 UTC
+    //   (26-day season, official notice) — CONFIRMED.
+    // FSO: current season Nov 11 - Jan 3 2027 per Game8 — single source,
+    //   re-verify ~Dec 23.
+    czn_boh:    { ends: '2026-12-27', type: 'date',   label: 'Basin of Hyperspace' },
+    czn_fso:    { ends: '2027-01-03', type: 'date',   label: 'Full-Scale Offensive' },
     czn_sortie: { ends: 'weekly',     type: 'weekly', label: 'Sortie Mode run' },
 
     // ZZZ v3.3 "Journey to the Sky" live Oct 21, closes Dec 1/2.
     // Shiyu Critical: window Nov 27 - Dec 11, tracks NEXT RESET date per
     //   this key's convention (every other Friday; Dec 11 DERIVED).
-    // Deadly Assault: cycle Nov 20 - Dec 4 (GuildMeta), tracks LAST DAY per
-    //   this key's convention -> Dec 3. Next reset Fri Dec 4.
+    // Deadly Assault: cycle Dec 4 - Dec 18 04:00 server (14-day Friday
+    //   cadence; Nov 20 - Dec 4 per GameMarket/GuildMeta), tracks LAST DAY
+    //   per this key's convention -> Dec 17 DERIVED.
     zzz_shiyu:  { ends: '2026-12-11', type: 'date',   label: 'Shiyu Defense / Critical Node' },
-    zzz_deadly: { ends: '2026-12-03', type: 'date',   label: 'Deadly Assault' },
+    zzz_deadly: { ends: '2026-12-17', type: 'date',   label: 'Deadly Assault' },
     zzz_hollow: { ends: 'weekly',     type: 'weekly', label: 'Hollow Zero / Operation Matrix' },
   },
 
   events: [
-    // ── CZN ── Season 5, Phase 2 live Nov 11.
-    // Rossweisse is the S5 SEASONAL combatant (1st anniversary) — seasonal
-    // units do not join the standard pool afterward. Hard deadline.
-    { id: 'ev_czn_rossweisse', game: 'czn', tier: 'critical', name: 'Rossweisse & Sig Rate-Up (Seasonal)', ends: '2026-12-02', desc: 'SEASONAL 1st-anniversary combatant — Justice Striker, Binding keyword. Obtainable only during this banner (Oct 21 - Dec 2). Sig is her signature Partner, same window. Ends before Dec 2 maintenance', currency: { type: 'crystal', amount: 0, note: 'Hard deadline. Soft pity 58 / hard 70. Dahlia (Justice Hunter) opens Dec 2 — budget across both' } },
-    { id: 'ev_czn_blazebell',  game: 'czn', tier: 'standard', name: 'Blazebell & Vivian Rate-Up (Phase 2)', ends: '2026-12-02', desc: 'New Justice Controller — AP generation, card draw, healing; pairs with Rossweisse. Vivian is her signature Controller Partner. Nov 11 - Dec 2', currency: { type: 'crystal', amount: 0, note: 'Phase-length banner, closes at the Dec 2 update' } },
-    // 1st anniversary "Nightmare Carnival" (adjusted with the Nov 11 patch)
-    // plus the two Phase 2 events, all closing at the Dec 2 update.
-    { id: 'ev_czn_carnival',   game: 'czn', tier: 'standard', claim: true, name: 'Nightmare Carnival / Flames Illuminating Memories', ends: '2026-12-02', desc: '1st-anniversary Nightmare Carnival (Blazebell now a guest manager in Nightmare Dream Park), Rules of Good Order, and the Flames Illuminating Memories story-mission event — all run to Dec 2', currency: { type: 'crystal', amount: 0, note: 'Anniversary rewards — clear mission sets and exchange shop before Dec 2' } },
+    // ── CZN ── Season 5, Phase 3 live Dec 2 (final S5 chapter).
+    // Dahlia is NOT seasonal — joins the Normal Combatant Rescue pool after.
+    { id: 'ev_czn_dahlia', game: 'czn', tier: 'standard', name: 'Dahlia & Edelyn Rate-Up (Phase 3)', ends: '2026-12-23', desc: 'New Justice Hunter — burst damage off allied Bind stacks (Blooming Energy -> Promise LUV), buffs Justice allies with Rendez-vous. Edelyn is her Partner. Dec 2 - Dec 23 before maintenance. Dahlia celebration event, Virtual Tactical Simulation and Core Break co-op beta run the same window', currency: { type: 'crystal', amount: 0, note: 'Joins the standard pool after Dec 23 — no seasonal pressure. Soft pity 58 / hard 70' } },
 
     // ── WW ── v3.8 "Lilies in a Dying Dream", Nov 12 - Dec 21.
     // Lahai-Roi Blocks (Nov 19 - Dec 3), Dreamfield Odyssey (Dec 3 - 21),
     // Whither the Wind login (Dec 7 - 21) open later — check in-game.
-    { id: 'ev_ww_38',      game: 'ww',  tier: 'standard', claim: true, name: 'v3.8 Events — Unwritten Dreams / Bygone Dreams login', ends: '2026-12-21', desc: 'Second Coming of Solaris: Unwritten Dreams, Gifts of Bygone Dreams (7-day login), Gifts of Starpath, Tactical Hologram: Calamity Effigy. Later: Lahai-Roi Blocks Nov 19, Dreamfield Odyssey + Lollo Campaign Dec 3, Whither the Wind Dec 7', currency: { type: 'astrite', amount: 0, note: 'Patch-length; 7-day login can be claimed on any 7 days before Dec 21' } },
+    { id: 'ev_ww_38',      game: 'ww',  tier: 'standard', claim: true, name: 'v3.8 Events — Unwritten Dreams / Bygone Dreams login', ends: '2026-12-21', desc: 'Second Coming of Solaris: Unwritten Dreams, Gifts of Bygone Dreams (7-day login), Gifts of Starpath, Tactical Hologram: Calamity Effigy. Later: Lahai-Roi Blocks Nov 19, Dreamfield Odyssey + Lollo Campaign Dec 3, Whither the Wind login Dec 7 - Dec 21 (Union Lv. 8)', currency: { type: 'astrite', amount: 0, note: 'Patch-length; 7-day login can be claimed on any 7 days before Dec 21' } },
+
+    // v3.8 update compensation (Kuro notice via Buffget) — mail claim,
+    // valid until the next update (4.0, Dec 22) -> last day Dec 21.
+    { id: 'ev_ww_38comp', game: 'ww', tier: 'critical', name: 'v3.8 Update Compensation — 300 Astrite', ends: '2026-12-21', desc: 'Astrite x300 + Crystal Solvent x2 by mail for Rovers who unlocked mail before Nov 12 04:00 UTC+8. Claimable until the next update (4.0, Dec 22)', currency: { type: 'astrite', amount: 300, note: 'Free 300 Astrite — claim from mail before 4.0 lands' } },
 
     // ── HSR ── v4.7 "Now, Lay Laughter to All Stars": NA Nov 10.
     // Free claims all share one window, ending Dec 23 05:59 UTC+8 =
     // Dec 22 21:59 UTC (HoYoverse Opening Gifts notice via Timesaver).
     { id: 'ev_hsr_47free', game: 'hsr', tier: 'critical', name: 'v4.7 Free Limited 5★ — Acheron / Imbibitor Lunae / Jing Yuan', ends: '2026-12-22', desc: 'Log in to claim ONE free limited 5★ (Acheron, Dan Heng • Imbibitor Lunae, or Jing Yuan) + a free Affinitive Eidolon for the same three, a Golden Companion Spirit, and 20 Star Rail Special Passes', currency: { type: 'jade', amount: 0, pulls: 20, extra: '1 limited 5★', note: 'Closes Dec 23 05:59 UTC+8 (Dec 22 evening NA) — highest-value claim of the patch' } },
 
-    // ── ZZZ ── v3.3 login rows end Dec 1 Americas (remove Dec 2).
-    { id: 'ev_zzz_33login', game: 'zzz', tier: 'critical', name: 'v3.3 Check-ins — 10 Master Tapes + 10 Boopons', ends: '2026-12-01', desc: 'All-New Program: log in any 7 days for 10 Encrypted Master Tapes. "En-Nah" Into Your Lap (from Nov 11): any 7 days for 10 Boopons. Both end Dec 1 03:59 server', currency: { type: 'polychrome', amount: 0, pulls: 10, note: '10 free limited pulls — 7 logins needed, do not leave it to the last week' } },
+    // ── ZZZ ── v3.4 "The Finality of the Day", Dec 2 - Jan 12 (CONFIRMED).
+    { id: 'ev_zzz_34comp', game: 'zzz', tier: 'critical', name: 'v3.4 Server Update Compensation — 300 Polychrome', ends: '2027-01-12', desc: 'Polychrome x300 for Proxies at Inter-Knot Lv. 4 before Dec 2 06:00 UTC+8. Sent with the 3.4 update — claim before the end of Version 3.4 (Jan 13 06:00 UTC+8 = Jan 12 afternoon CT)', currency: { type: 'polychrome', amount: 300, note: 'Free 300 PC — claim now, it expires with 3.4' } },
     // v3.4 "The Finality of the Day" (Dec 2). HSR collab: free Robin.
     { id: 'ev_zzz_34robin', game: 'zzz', tier: 'critical', name: 'v3.4 Free S-Rank — Robin (HSR collab)', ends: '2027-01-12', desc: 'Log in during the 3.4 event period to claim the limited S-Rank Agent Robin (Ether / Defense) with her level-up materials and a Drive Disc set. Claim deadline unpublished — tracked to her channel close, Jan 12 14:59 server', currency: { type: 'polychrome', amount: 0, extra: '1 limited S-Rank', note: 'Free limited Agent — claim on the first login of 3.4, do not wait for the deadline' }, claim: true },
   ],
