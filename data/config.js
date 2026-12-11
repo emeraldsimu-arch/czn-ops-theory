@@ -1,15 +1,68 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-12-03
-// Next review: 2026-12-07 (ww_toa — Hazard Zone 28-day reset; next
-//   window to ~Jan 4, DERIVED). Then 2026-12-11 (zzz_shiyu, DERIVED),
-//   2026-12-14 (hsr_moc -> next MoC "Echo of Darkness" Dec 14 - Jan 25),
-//   2026-12-17 (zzz_deadly last day, DERIVED), 2026-12-21 (WW 3.8 end +
-//   ww_ww/ww_em + ev_ww_38/38comp — 4.0 CONFIRMED Dec 22), 2026-12-22
-//   (HSR 4.7 end + ev_hsr_47free, 4.8 still unannounced — ESTIMATE),
-//   2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia), 2026-12-27
-//   (czn_boh), 2026-12-28 (hsr_as), 2027-01-03 (czn_fso, Game8 only),
+// Last verified: 2026-12-11
+// Next review: 2026-12-14 (hsr_moc -> next MoC "Echo of Darkness"
+//   Dec 14 - Jan 25). Then 2026-12-17 (zzz_deadly last day, DERIVED),
+//   2026-12-21 (WW 3.8 end + ww_ww/ww_em + ev_ww_38/38comp — 4.0
+//   CONFIRMED Dec 22), 2026-12-22 (HSR 4.7 end + ev_hsr_47free/47comp +
+//   hsr_aa; 4.8 EXPECTED Dec 23 UTC+8 — add free Astra Yao on that roll),
+//   2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia), 2026-12-25
+//   (zzz_shiyu, DERIVED), 2026-12-27 (czn_boh), 2026-12-28 (hsr_as),
+//   2027-01-03 (czn_fso, Game8 only), 2027-01-04 (ww_toa, DERIVED),
 //   2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp).
+//
+// 2026-12-11 data pass (scheduled — zzz_shiyu reset today; stacked on
+// the unmerged 2026-12-07 pass, PR #42):
+//   - zzz_shiyu: 2026-12-11 -> 2026-12-25. Icy Veins (updated Nov 27):
+//     "The next reset of Shiyu Defense will happen on December 11th";
+//     Nov 13 / Nov 27 / Dec 11 cadence -> next reset Dec 25 DERIVED.
+//     NEXT RESET convention.
+//   - ev_hsr_47comp ADDED (critical): v4.7 maintenance compensation
+//     Stellar Jade x300 (Trailblaze Lv. 4 before the Nov 11 06:00 UTC+8
+//     maintenance), claimable until the end of 4.7 -> ends 2026-12-22.
+//     amount: 300 (Ledger ~1.9 pulls). theclick.gg + Buffget agree.
+//   - NOT ADDED: separate 4.7 BUG compensation (300 SJ) expires TODAY
+//     2026/12/11 23:59 UTC+8 = 09:59 CT — would be stale before merge;
+//     the Operator was pinged directly.
+//   - HSR 4.8: special program Dec 11 19:30 UTC+8 (HoYoLAB via Buffget);
+//     still no maintenance notice. 4.7 end 2026/12/23 06:00 UTC+8
+//     re-confirmed -> Dec 22 row stays. Free Astra Yao opens with 4.8
+//     (to end of 5.0) — add on the 4.8 roll.
+//   - ev_hsr_47free: theclick.gg describes the 4.7 Opening Gifts 5★ as a
+//     separate selector with Acheron / IL / Jing Yuan as the Affinitive
+//     Eidolon picks — row text left as-is (deadline unaffected); re-check
+//     wording on the Dec 22 pass.
+//   Confirmed unchanged: all four patch rows (WW 4.0 Dec 22 re-confirmed:
+//   RPG Site, Inven Global), hsr_moc/pf/as/aa (theclick: AS to Dec 28
+//   03:59, PF to Jan 11 03:59, MoC new from Dec 14 04:00), ww_toa/ww/em,
+//   czn_boh/fso, zzz_deadly, all other events, pulls/weeklyYields/
+//   resetTimes. No new CZN notices beyond Phase 3.
+// Sources (2026-12-11): Icy Veins (Shiyu Critical Node), theclick.gg +
+//   Buffget (HSR 4.7 remaining Jade/deadlines, 4.8 special program),
+//   Timesaver (HSR 4.8 expected Dec 23 UTC+8), RPG Site + Inven Global
+//   (WW 4.0 Dec 22).
+//
+// 2026-12-07 data pass (scheduled — ww_toa reset today):
+//   - ww_toa: 2026-12-07 -> 2027-01-04. Nov 9 -> Dec 7 period confirmed
+//     (TopUpLive 3.8 ToA guide, Nov 10); Game8's Mar 30 2026 Hazard Zone
+//     reset + 28 days x 9 lands exactly on Dec 7, so the next reset is
+//     Jan 4 2027. DERIVED from the 28-day cadence — no source prints the
+//     Jan 4 date yet. Reset is 04:00 UTC+8 (Sun 14:00 CT the day before).
+//   - HSR 4.8: still no maintenance notice. 4.7 ends 2026/12/23 06:00
+//     UTC+8 = Dec 22 22:00 UTC (HoYoverse 4.7 notice quoted by Timesaver)
+//     -> Dec 22 row stays; 4.8 EXPECTED Dec 23 UTC+8. 4.8 livestream not
+//     announced yet (projected ~Dec 11-15).
+//   - Free Astra Yao (HoYoverse post Nov 20, via Timesaver): "From after
+//     the Version 4.8 update until the end of Version 5.0, log in to claim
+//     the limited 5-star character Astra Yao". NOT ADDED — the claim does
+//     not open until 4.8 and events have no start field; add it as a
+//     critical row (extra: '1 limited 5★', claim: true) on the 4.8 roll.
+//   Confirmed unchanged: all four patch rows, hsr_moc/pf/as/aa, ww_ww/em,
+//   czn_boh/fso, zzz_shiyu/deadly, all six events, pulls/weeklyYields/
+//   resetTimes.
+// Sources (2026-12-07): TopUpLive (WW 3.8 ToA period), Game8 (ToA
+//   28-day cadence), Timesaver (HSR 4.8 release/4.7 end/free Astra Yao),
+//   u7buy + Siliconera (HSR 4.8 crossover, no official date).
 //
 // 2026-12-03 data pass (scheduled — zzz_deadly last day today; stacked
 // on the unmerged 2026-12-02 pass, PR #41):
@@ -276,7 +329,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-12-03',
+  lastVerified: '2026-12-11',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -317,10 +370,10 @@ const CONFIG = {
     hsr_aa:     { ends: '2026-12-22', type: 'date',   label: 'Anomaly Arbitration' },
 
     // WW v3.8 (Nov 12 - Dec 21)
-    // ToA 28-day Monday cadence: Sep 14 / Oct 12 / Nov 9 / Dec 7.
+    // ToA 28-day Monday cadence: Oct 12 / Nov 9 / Dec 7 / Jan 4 (DERIVED).
     // WhiWa 28-day cadence: Sep 28 / Oct 26 / Nov 23 / Dec 21 (DERIVED).
     // Endstate Matrix is patch-tied -> follows 3.8 to Dec 21.
-    ww_toa:     { ends: '2026-12-07', type: 'date',   label: 'Tower of Adversity (all zones incl. Hazard Zone)' },
+    ww_toa:     { ends: '2027-01-04', type: 'date',   label: 'Tower of Adversity (all zones incl. Hazard Zone)' },
     ww_ww:      { ends: '2026-12-21', type: 'date',   label: 'Whimpering Wastes' },
     ww_em:      { ends: '2026-12-21', type: 'patch',  label: 'Endstate Matrix (v3.8 phase)' },
     ww_tg:      { ends: 'weekly',     type: 'weekly', label: 'Fantasies of Thousand Gateways' },
@@ -335,12 +388,13 @@ const CONFIG = {
     czn_sortie: { ends: 'weekly',     type: 'weekly', label: 'Sortie Mode run' },
 
     // ZZZ v3.3 "Journey to the Sky" live Oct 21, closes Dec 1/2.
-    // Shiyu Critical: window Nov 27 - Dec 11, tracks NEXT RESET date per
-    //   this key's convention (every other Friday; Dec 11 DERIVED).
+    // Shiyu Critical: window Dec 11 - Dec 25, tracks NEXT RESET date per
+    //   this key's convention (Nov 13 / Nov 27 / Dec 11 confirmed by Icy
+    //   Veins; Dec 25 DERIVED from the 14-day cadence).
     // Deadly Assault: cycle Dec 4 - Dec 18 04:00 server (14-day Friday
     //   cadence; Nov 20 - Dec 4 per GameMarket/GuildMeta), tracks LAST DAY
     //   per this key's convention -> Dec 17 DERIVED.
-    zzz_shiyu:  { ends: '2026-12-11', type: 'date',   label: 'Shiyu Defense / Critical Node' },
+    zzz_shiyu:  { ends: '2026-12-25', type: 'date',   label: 'Shiyu Defense / Critical Node' },
     zzz_deadly: { ends: '2026-12-17', type: 'date',   label: 'Deadly Assault' },
     zzz_hollow: { ends: 'weekly',     type: 'weekly', label: 'Hollow Zero / Operation Matrix' },
   },
@@ -363,6 +417,11 @@ const CONFIG = {
     // Free claims all share one window, ending Dec 23 05:59 UTC+8 =
     // Dec 22 21:59 UTC (HoYoverse Opening Gifts notice via Timesaver).
     { id: 'ev_hsr_47free', game: 'hsr', tier: 'critical', name: 'v4.7 Free Limited 5★ — Acheron / Imbibitor Lunae / Jing Yuan', ends: '2026-12-22', desc: 'Log in to claim ONE free limited 5★ (Acheron, Dan Heng • Imbibitor Lunae, or Jing Yuan) + a free Affinitive Eidolon for the same three, a Golden Companion Spirit, and 20 Star Rail Special Passes', currency: { type: 'jade', amount: 0, pulls: 20, extra: '1 limited 5★', note: 'Closes Dec 23 05:59 UTC+8 (Dec 22 evening NA) — highest-value claim of the patch' } },
+
+    // v4.7 maintenance compensation (300 SJ, Trailblaze Lv. 4 before the
+    // Nov 11 06:00 UTC+8 maintenance) — claim before the end of 4.7
+    // (Dec 23 06:00 UTC+8 = Dec 22 16:00 CT). theclick.gg + Buffget agree.
+    { id: 'ev_hsr_47comp', game: 'hsr', tier: 'critical', name: 'v4.7 Maintenance Compensation — 300 Stellar Jade', ends: '2026-12-22', desc: 'Stellar Jade x300 by in-game mail for Trailblazers at Trailblaze Lv. 4 before the Nov 11 maintenance. Claimable until the end of Version 4.7 (Dec 23 06:00 UTC+8 = Dec 22 afternoon CT)', currency: { type: 'jade', amount: 300, note: 'Free 300 SJ — claim from mail before 4.8 lands' } },
 
     // ── ZZZ ── v3.4 "The Finality of the Day", Dec 2 - Jan 12 (CONFIRMED).
     { id: 'ev_zzz_34comp', game: 'zzz', tier: 'critical', name: 'v3.4 Server Update Compensation — 300 Polychrome', ends: '2027-01-12', desc: 'Polychrome x300 for Proxies at Inter-Knot Lv. 4 before Dec 2 06:00 UTC+8. Sent with the 3.4 update — claim before the end of Version 3.4 (Jan 13 06:00 UTC+8 = Jan 12 afternoon CT)', currency: { type: 'polychrome', amount: 300, note: 'Free 300 PC — claim now, it expires with 3.4' } },
