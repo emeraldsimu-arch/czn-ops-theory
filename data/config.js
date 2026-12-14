@@ -1,15 +1,37 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-12-11
-// Next review: 2026-12-14 (hsr_moc -> next MoC "Echo of Darkness"
-//   Dec 14 - Jan 25). Then 2026-12-17 (zzz_deadly last day, DERIVED),
+// Last verified: 2026-12-14
+// Next review: 2026-12-17 (zzz_deadly last day, DERIVED). Then
 //   2026-12-21 (WW 3.8 end + ww_ww/ww_em + ev_ww_38/38comp — 4.0
 //   CONFIRMED Dec 22), 2026-12-22 (HSR 4.7 end + ev_hsr_47free/47comp +
-//   hsr_aa; 4.8 EXPECTED Dec 23 UTC+8 — add free Astra Yao on that roll),
+//   hsr_aa; 4.8 CONFIRMED Dec 23 — add free Astra Yao on that roll),
 //   2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia), 2026-12-25
 //   (zzz_shiyu, DERIVED), 2026-12-27 (czn_boh), 2026-12-28 (hsr_as),
 //   2027-01-03 (czn_fso, Game8 only), 2027-01-04 (ww_toa, DERIVED),
-//   2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp).
+//   2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp),
+//   2027-01-25 (hsr_moc).
+//
+// 2026-12-14 data pass (scheduled — hsr_moc reset today; stacked on the
+// unmerged 2026-12-07/12-11 passes, PR #42):
+//   - hsr_moc: 2026-12-14 -> 2027-01-25. New MoC "Echo of Darkness"
+//     Dec 14 04:00 - Jan 25 2027 03:59 server — CONFIRMED (theclick.gg
+//     December events, updated Dec 11; Timesaver 4.8 guide agrees).
+//   - HSR 4.8 "Traveler from the Film Reel" now OFFICIALLY announced for
+//     Dec 23 (Gematsu, RPG Site). 4.7 ends 2026/12/23 06:00 UTC+8 = Dec 22
+//     16:00 CT -> Dec 22 row stays. 4.8 end unannounced (~40 days,
+//     Timesaver ESTIMATE). Free Astra Yao opens with 4.8 (to end of 5.0)
+//     — still NOT ADDED (events have no start field); add on the 4.8 roll.
+//   - NOT ADDED: HSR Discord 4.7 reward redemption (closes Dec 21 03:00
+//     GMT) and "Come With Me, Take the Journey" returning-player web event
+//     (to Dec 22) — off-client / returning-player only.
+//   Confirmed unchanged: all four patch rows (WW 4.0 Dec 22 re-confirmed:
+//   Gematsu), hsr_pf (Jan 11) / hsr_as (Dec 28) (theclick.gg), hsr_aa,
+//   ww_toa/ww/em, czn_boh/fso, zzz_shiyu/deadly, all events,
+//   pulls/weeklyYields/resetTimes. CZN: no new notice beyond Phase 3 —
+//   Dahlia event Dec 2 - Dec 23 re-confirmed (PlayDay); S5 end still DERIVED.
+// Sources (2026-12-14): theclick.gg (HSR December events/endgame),
+//   Timesaver (HSR 4.8 release times), Gematsu + RPG Site (HSR 4.8 Dec 23),
+//   Gematsu (WW 4.0 Dec 22), PlayDay (CZN Phase 3 event window).
 //
 // 2026-12-11 data pass (scheduled — zzz_shiyu reset today; stacked on
 // the unmerged 2026-12-07 pass, PR #42):
@@ -329,7 +351,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-12-11',
+  lastVerified: '2026-12-14',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -360,11 +382,12 @@ const CONFIG = {
   cycles: {
     // HSR v4.7 endgame calendar (dates from the official 4.6 post — these
     // windows run past the 4.6/4.7 boundary):
-    // MoC "Survival of the Fittest" Nov 2 - Dec 14 03:59 server.
+    // MoC "Echo of Darkness" Dec 14 04:00 - Jan 25 2027 03:59 server
+    //   (theclick.gg, Timesaver) — CONFIRMED.
     // PF "Fiction Made Truth" Nov 30 04:00 - Jan 11 2027 03:59 (Animon Life).
     // AS "Navigator's Netherveil" Nov 16 - Dec 28 03:59 (Animon Life).
     // AA refreshed with 4.7 -> runs to the version boundary (Dec 22 NA).
-    hsr_moc:    { ends: '2026-12-14', type: 'date',   label: 'Memory of Chaos' },
+    hsr_moc:    { ends: '2027-01-25', type: 'date',   label: 'Memory of Chaos' },
     hsr_pf:     { ends: '2027-01-11', type: 'date',   label: 'Pure Fiction' },
     hsr_as:     { ends: '2026-12-28', type: 'date',   label: 'Apocalyptic Shadow' },
     hsr_aa:     { ends: '2026-12-22', type: 'date',   label: 'Anomaly Arbitration' },
