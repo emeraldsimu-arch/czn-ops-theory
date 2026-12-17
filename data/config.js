@@ -1,15 +1,43 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-12-14
-// Next review: 2026-12-17 (zzz_deadly last day, DERIVED). Then
-//   2026-12-21 (WW 3.8 end + ww_ww/ww_em + ev_ww_38/38comp — 4.0
-//   CONFIRMED Dec 22), 2026-12-22 (HSR 4.7 end + ev_hsr_47free/47comp +
-//   hsr_aa; 4.8 CONFIRMED Dec 23 — add free Astra Yao on that roll),
-//   2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia), 2026-12-25
-//   (zzz_shiyu, DERIVED), 2026-12-27 (czn_boh), 2026-12-28 (hsr_as),
-//   2027-01-03 (czn_fso, Game8 only), 2027-01-04 (ww_toa, DERIVED),
-//   2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp),
-//   2027-01-25 (hsr_moc).
+// Last verified: 2026-12-17
+// Next review: 2026-12-21 (WW 3.8 end + ww_ww/ww_em + ev_ww_38/38comp —
+//   4.0 "Embers of the Everbright" CONFIRMED Dec 22; on the roll add the
+//   4.0 login events: Dream in the Shell 800 Astrite, Behold New
+//   Federation's Tomorrow 10 Radiant Tide by mail, Gifts of Wilderness
+//   5+5 Tides). Then 2026-12-22 (HSR 4.7 end + ev_hsr_47free/47comp +
+//   hsr_aa; 4.8 CONFIRMED Dec 23 — add free Astra Yao (to end of 5.0) on
+//   that roll), 2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia),
+//   2026-12-25 (zzz_shiyu, DERIVED), 2026-12-27 (czn_boh), 2026-12-28
+//   (hsr_as), 2026-12-31 (zzz_deadly, DERIVED), 2027-01-03 (czn_fso,
+//   Game8 only), 2027-01-04 (ww_toa, DERIVED), 2027-01-11 (hsr_pf),
+//   2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp), 2027-01-25 (hsr_moc).
+//
+// 2026-12-17 data pass (scheduled — zzz_deadly last day today):
+//   - zzz_deadly: 2026-12-17 -> 2026-12-31. Rotation Dec 4 - Dec 18 04:00
+//     server ends; next rotation Dec 18 - Jan 1 2027 04:00 server -> LAST
+//     DAY Dec 31 DERIVED from the 14-day Friday cadence (sourced resets
+//     Aug 28 / Sep 11 (Timesaver, Icy Veins), Oct 9 (allthings.how) ->
+//     Oct 23 / Nov 6 / Nov 20 / Dec 4 / Dec 18 / Jan 1). No source prints
+//     the Dec 18 rotation yet; TopUpLive's 3.4 guide dates the current
+//     cycle "December 2" (3.4 patch day, not a Friday reset) — ignored.
+//   - WW 4.0 events (Gematsu, TopUpLive): NOT ADDED yet — they open Dec 22
+//     and events have no start field; add on the Dec 21 roll (see above).
+//   - HSR 4.8: Gematsu confirms free Astra Yao "during Version 4.8";
+//     theclick.gg "until the end of Version 5.0". Check-in pet "Eous".
+//     NOT ADDED yet (opens Dec 23).
+//   - CZN: no new notice; S5 end Dec 23 still DERIVED (Dahlia event
+//     Dec 2 - Dec 23 re-confirmed, PlayDay). OnStove "Apology Regarding
+//     the Release of Seasonal Character" (view/11593297) is a Dec 2025
+//     notice — not current.
+//   Confirmed unchanged: all four patch rows (WW 4.0 Dec 22: Gematsu;
+//   HSR 4.8 Dec 23: Gematsu, Inven Global; 4.7 end Dec 23 06:00 UTC+8:
+//   theclick.gg), hsr_moc (Jan 25) / hsr_pf (Jan 11) / hsr_as (Dec 28)
+//   (theclick.gg), hsr_aa, ww_toa/ww/em, czn_boh/fso, zzz_shiyu, all seven
+//   events, pulls/weeklyYields/resetTimes.
+// Sources (2026-12-17): Timesaver + Icy Veins + allthings.how + TopUpLive
+//   (ZZZ Deadly Assault cadence), Gematsu + TopUpLive (WW 4.0), Gematsu +
+//   Inven Global + theclick.gg (HSR 4.8 / endgame), PlayDay (CZN Phase 3).
 //
 // 2026-12-14 data pass (scheduled — hsr_moc reset today; stacked on the
 // unmerged 2026-12-07/12-11 passes, PR #42):
@@ -351,7 +379,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-12-14',
+  lastVerified: '2026-12-17',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -414,11 +442,11 @@ const CONFIG = {
     // Shiyu Critical: window Dec 11 - Dec 25, tracks NEXT RESET date per
     //   this key's convention (Nov 13 / Nov 27 / Dec 11 confirmed by Icy
     //   Veins; Dec 25 DERIVED from the 14-day cadence).
-    // Deadly Assault: cycle Dec 4 - Dec 18 04:00 server (14-day Friday
-    //   cadence; Nov 20 - Dec 4 per GameMarket/GuildMeta), tracks LAST DAY
-    //   per this key's convention -> Dec 17 DERIVED.
+    // Deadly Assault: cycle Dec 18 - Jan 1 2027 04:00 server (14-day
+    //   Friday cadence; Nov 20 / Dec 4 / Dec 18), tracks LAST DAY per this
+    //   key's convention -> Dec 31 DERIVED.
     zzz_shiyu:  { ends: '2026-12-25', type: 'date',   label: 'Shiyu Defense / Critical Node' },
-    zzz_deadly: { ends: '2026-12-17', type: 'date',   label: 'Deadly Assault' },
+    zzz_deadly: { ends: '2026-12-31', type: 'date',   label: 'Deadly Assault' },
     zzz_hollow: { ends: 'weekly',     type: 'weekly', label: 'Hollow Zero / Operation Matrix' },
   },
 
