@@ -1,17 +1,114 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-12-17
-// Next review: 2026-12-21 (WW 3.8 end + ww_ww/ww_em + ev_ww_38/38comp —
-//   4.0 "Embers of the Everbright" CONFIRMED Dec 22; on the roll add the
-//   4.0 login events: Dream in the Shell 800 Astrite, Behold New
-//   Federation's Tomorrow 10 Radiant Tide by mail, Gifts of Wilderness
-//   5+5 Tides). Then 2026-12-22 (HSR 4.7 end + ev_hsr_47free/47comp +
-//   hsr_aa; 4.8 CONFIRMED Dec 23 — add free Astra Yao (to end of 5.0) on
-//   that roll), 2026-12-23 (CZN S5 end DERIVED + ev_czn_dahlia),
-//   2026-12-25 (zzz_shiyu, DERIVED), 2026-12-27 (czn_boh), 2026-12-28
-//   (hsr_as), 2026-12-31 (zzz_deadly, DERIVED), 2027-01-03 (czn_fso,
-//   Game8 only), 2027-01-04 (ww_toa, DERIVED), 2027-01-11 (hsr_pf),
-//   2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp), 2027-01-25 (hsr_moc).
+// Last verified: 2026-12-22
+// Next review: 2026-12-25 (zzz_shiyu, DERIVED — also add HSR 4.8
+//   maintenance compensation once announced, pin the Astra Yao deadline,
+//   and add CZN S6 BoH/FSO windows + any S6 login/free rewards). Then
+//   2026-12-27 (czn_boh), 2026-12-28 (hsr_as), 2026-12-31 (zzz_deadly,
+//   DERIVED), 2027-01-03 (czn_fso, Game8 only), 2027-01-04 (ww_toa,
+//   DERIVED), 2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300
+//   PC comp), 2027-01-13 (ev_ww_40anna + ev_czn_ethea; WW Phase 2 Jan 14 —
+//   add Dream in the Shell 800 Astrite login; HSR Phase 2 — re-check 4.8
+//   end), 2027-01-18 (ww_ww, DERIVED), 2027-01-25 (hsr_moc), 2027-01-31
+//   (WW 4.0 event rows), 2027-02-01 (WW 4.0 end + ww_em + ev_ww_40comp),
+//   2027-02-02 (HSR 4.8 end + hsr_aa + 4.8 events, ESTIMATE),
+//   2027-03-17 (CZN S6 end).
+//
+// 2026-12-22 data pass (scheduled — HSR 4.7 last day; stacked on the
+// unmerged 2026-12-21 WW pass. MERGE AFTER Dec 22 16:00 CT — the 4.7
+// free-5★ selector closes 15:59 CT and its row must stay up until then):
+//   - HSR patch: 4.7 -> 4.8 "Traveler from the Film Reel" (ZZZ collab),
+//     Dec 23 UTC+8 (Gematsu, Topuplist). 4.7 ended Dec 23 06:00 UTC+8
+//     (The Click, Timesaver). ends 2027-02-02 ESTIMATE — 5.0 undated;
+//     6-week Wednesday cadence -> Feb 3 06:00 UTC+8. Topuplist/Siliconera
+//     print Phase 2 to Feb 1, Dot Esports Feb 3 — re-check Jan 13.
+//   - hsr_aa: 2026-12-22 -> 2027-02-02 (follows the patch row, ESTIMATE).
+//   - CZN patch: S5 -> S6 "Immortality: A Hypothesis" (Chaos "Sprouted
+//     Evolution"), opens Dec 23 (Inven Global roadmap, Dec 18). S7 opens
+//     Mar 17 2027 -> S6 ends 2027-03-17 (same before-maintenance KST-date
+//     convention as S5). Updates Jan 13 / Feb 3 / Feb 24.
+//   - REMOVED: ev_hsr_47free, ev_hsr_47comp (close Dec 22 CT),
+//     ev_czn_dahlia (closes at the Dec 23 maintenance).
+//   - ADDED (Ledger fields filled):
+//     ev_hsr_48astra (critical, claim, extra '1 limited 5★') — free Astra
+//       Yao from after the 4.8 update "until the end of Version 5.0"
+//       (HoYoverse via Timesaver, The Click); Gematsu's copy says "during
+//       Version 4.8" -> ends tracked to 4.8 end, ESTIMATE.
+//     ev_hsr_48 (standard, claim) — Arcadia Symphony collab event,
+//       Containment Starts With a Roll, Eous check-in (Gematsu). No
+//       per-event dates/Jade published — ESTIMATE to 4.8 end.
+//     ev_hsr_48ellen (standard rate-up, amount 0) — Ellen + Astra Yao all
+//       version; Robin rerun to Jan 13, Aventurine Jan 13 - ~Feb 1.
+//     ev_czn_ethea (standard rate-up, amount 0) — Ethea (5★ Void
+//       Controller) + Tonia, Dec 23 to the Jan 13 update (Inven).
+//       Seasonal status not stated — re-check.
+//   - NOT ADDED: HSR 4.8 maintenance compensation (not announced — the
+//     usual 300 SJ expected). Unverified "10 Special Passes" / "1,860 SJ"
+//     teasers. CZN S6 free rewards (none found).
+//   Confirmed unchanged / not re-sourced: WW rows (2026-12-21 pass),
+//   hsr_moc/pf/as, czn_boh/fso (S6 BoH/FSO schedule not published),
+//   zzz rows + events, pulls/weeklyYields/resetTimes.
+// Sources (2026-12-22): Gematsu (HSR 4.8 overview), Timesaver + The Click
+//   (free Astra Yao, 4.7 end), Topuplist + EverythingEdinburgh (4.8
+//   banners), Inven Global 30243 (CZN S6 + 2027 roadmap), Automaton
+//   20261218-485903 (CZN S6 kit).
+//
+// 2026-12-21 data pass (scheduled — WW 3.8 last day; MERGE AFTER the
+// 4.0 maintenance starts, Dec 21 14:00 CT, so the 3.8 comp row stays up
+// until it closes):
+//   - WW patch: 3.8 -> 4.0 "Embers of the Everbright". Maintenance
+//     2026-12-22 04:00-11:00 UTC+8 (Kuro notice quoted by Timesaver) =
+//     Dec 21 14:00-21:00 CT. Version runs to the 4.1 maintenance on
+//     Feb 2 2027 UTC+8 (Timesaver "official update content", u7buy) ->
+//     ends 2027-02-01 Americas. Banners: Phase 1 Anna (new) + Aemeath /
+//     Mornye reruns to Jan 14 09:59 server; Phase 2 Lucielle (new) +
+//     Qingxiao / Denia reruns Jan 14 - Feb 1 11:59 (Timesaver, u7buy;
+//     EverythingEdinburgh still calls Phase 2 unannounced).
+//   - ww_ww: 2026-12-21 -> 2027-01-18. 28-day cadence Nov 23 / Dec 21 /
+//     Jan 18 — DERIVED, no source prints the Jan 18 reset.
+//   - ww_em: 2026-12-21 -> 2027-02-01, label v4.0 phase. "Nightmare's
+//     End" Main Phase from Dec 29 04:00 to the 4.1 update (Timesaver) —
+//     row is live from the roll but the phase itself opens Dec 29.
+//   - REMOVED (expire today): ev_ww_38, ev_ww_38comp.
+//   - ADDED (Ledger fields filled):
+//     ev_ww_40comp (critical) — 300 Astrite + 2 Crystal Solvent, mail
+//       unlocked before Dec 22 04:00 UTC+8, claimable until the next
+//       version update -> 2027-02-01 (Timesaver, EE, u7buy). amount: 300.
+//     ev_ww_40mail (critical) — "Behold, New Federation's Tomorrow!"
+//       Radiant Tide x10 + Crystal Solvent x10 by mail (Gematsu), Union
+//       Lv. 2, to Feb 1 03:59 UTC+8 = Jan 31 CT (Timesaver). pulls: 10.
+//     ev_ww_40login (critical) — "Gifts of Wilderness" 7-day login,
+//       Radiant Tide x5 + Lustrous Tide x5 (Gematsu), Union Lv. 8, to
+//       Jan 31 CT (Timesaver). pulls: 5, extra: '+5 Lustrous Tide'.
+//     ev_ww_40quest (standard, claim) — "New Federation: An Invitation"
+//       300 Astrite for the 4.0 main quest, to Feb 1 11:59 UTC+8 = Jan 31
+//       CT (Timesaver). amount: 300.
+//     ev_ww_40 (standard, claim) — 4.0 event set; Square Up limited
+//       rewards to Jan 31 CT. Per-event Astrite only in u7buy — not used.
+//     ev_ww_40anna (standard rate-up, amount 0) — to Jan 14 09:59 UTC+8
+//       = Jan 13 CT.
+//   - NOT ADDED: "Dream in the Shell" 800 Astrite login — Phase II only
+//     (Jan 14 - Jan 31 CT, Timesaver), events have no start field; add on
+//     the Jan 13/14 pass. "New Federation Encounters" web event (up to
+//     140 Astrite, to Jan 22 19:00 UTC+8) — off-client. Pre-registration
+//     100 Astrite closes at maintenance — no time to act.
+//   - CZN: Season 6 (JP title 「不滅の仮説」, "Immortal Hypothesis") opens
+//     Dec 23 with new combatant Etea + partner Tonya (Automaton, Dec 21,
+//     citing Smilegate's Dec 19 roadmap) -> S5 end Dec 23 now CONFIRMED
+//     (single source). Roadmap: S6 updates Jan 13 / Feb 3 / Feb 24, S7
+//     Mar 17 2027. English S6 title + BoH/FSO S6 schedule still needed
+//     for the Dec 23 roll.
+//   - HSR: 4.7 end 2026/12/23 06:00 UTC+8 re-confirmed (Timesaver quoting
+//     the 4.7 notice); 4.8 Dec 23 (Inven Global). Astra Yao free claim
+//     "from after the Version 4.8 update until the end of Version 5.0";
+//     PlayerOne: exact deadline unconfirmed. No change this pass.
+//   Confirmed unchanged: CZN/HSR/ZZZ patch rows, hsr_moc/pf/as (Timesaver),
+//   hsr_aa, ww_toa, czn_boh/fso, zzz_shiyu/deadly (not re-sourced this
+//   pass — no new info), ev_czn_dahlia, ev_hsr_47free/47comp,
+//   ev_zzz_34comp/34robin, pulls/weeklyYields/resetTimes.
+// Sources (2026-12-21): Gematsu + Timesaver + u7buy + EverythingEdinburgh
+//   (WW 4.0), Automaton 20261221-486287 (CZN S6), Inven Global +
+//   Timesaver + Topuplist + PlayerOne (HSR 4.8).
 //
 // 2026-12-17 data pass (scheduled — zzz_deadly last day today):
 //   - zzz_deadly: 2026-12-17 -> 2026-12-31. Rotation Dec 4 - Dec 18 04:00
@@ -379,7 +476,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-12-17',
+  lastVerified: '2026-12-22',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -389,17 +486,22 @@ const CONFIG = {
   },
 
   patches: [
-    // CZN: Season 5 "A Promise Upon the Snow" — 1st anniversary season.
-    // Phase 1 Rossweisse (Oct 21), Phase 2 Blazebell (Nov 11 - Dec 2),
-    // Phase 3 Dahlia (Dec 2, final S5 chapter). End Dec 23 DERIVED — every
-    // Phase 3 window closes Dec 23 before maintenance; see header.
-    { game: 'czn', version: 'S5', label: 'SEASON 5 — A PROMISE UPON THE SNOW', ends: '2026-12-23', resetDay: 0 },
-    // WW 3.8 "Lilies in a Dying Dream" — Nov 12 11:00 UTC+8 (Nov 11 PT).
-    // Phase 1 Lily to Dec 3 09:59 UTC+8, then Phase 2. Ends Dec 21.
-    { game: 'ww',  version: '3.8', label: 'VER 3.8 — LILIES IN A DYING DREAM', ends: '2026-12-21', resetDay: 1 },
-    // HSR 4.7 "Now, Lay Laughter to All Stars" — NA Nov 10 / server Nov 11.
-    // Ends Dec 22 NA (free-claim window closes Dec 23 05:59 UTC+8).
-    { game: 'hsr', version: '4.7', label: 'VER 4.7 — NOW, LAY LAUGHTER TO ALL STARS', ends: '2026-12-22', resetDay: 1 },
+    // CZN: Season 6 "Immortality: A Hypothesis" (Chaos "Sprouted
+    // Evolution", 2027 "Galactic Cataclysm" arc) — opens Dec 23. Updates
+    // Jan 13 (Ratiora) / Feb 3 (Fascia, seasonal) / Feb 24 (Rinai). Season
+    // 7 opens Mar 17 2027 -> S6 ends Mar 17 before maintenance (Inven
+    // Global roadmap; same KST-date convention as S5's Dec 23).
+    { game: 'czn', version: 'S6', label: 'SEASON 6 — IMMORTALITY: A HYPOTHESIS', ends: '2027-03-17', resetDay: 0 },
+    // WW 4.0 "Embers of the Everbright" — maintenance Dec 22 04:00-11:00
+    // UTC+8 (Dec 21 14:00-21:00 CT). Phase 1 Anna to Jan 14, Phase 2
+    // Lucielle Jan 14 - Feb 1. Ends at the 4.1 maintenance Feb 2 UTC+8
+    // -> Feb 1 Americas (Timesaver, u7buy).
+    { game: 'ww',  version: '4.0', label: 'VER 4.0 — EMBERS OF THE EVERBRIGHT', ends: '2027-02-01', resetDay: 1 },
+    // HSR 4.8 "Traveler from the Film Reel" (ZZZ collab) — live Dec 23
+    // UTC+8 (4.7 ended 06:00 UTC+8 = Dec 22 16:00 CT). End ESTIMATE: 5.0
+    // undated; 6-week Wednesday cadence -> Feb 3 06:00 UTC+8 = Feb 2 CT.
+    // Topuplist / Siliconera print Phase 2 to Feb 1, Dot Esports Feb 3.
+    { game: 'hsr', version: '4.8', label: 'VER 4.8 — TRAVELER FROM THE FILM REEL', ends: '2027-02-02', resetDay: 1 },
     // ZZZ 3.4 "The Finality of the Day" — live Dec 2 06:00 UTC+8 (Dec 1
     // evening Americas). Phase 1 Sunbringer + Robin to Jan 12 14:59 server;
     // Kafka + Alice from Jan 1. Ends 2027/01/13 06:00 UTC+8 = Jan 12
@@ -414,22 +516,25 @@ const CONFIG = {
     //   (theclick.gg, Timesaver) — CONFIRMED.
     // PF "Fiction Made Truth" Nov 30 04:00 - Jan 11 2027 03:59 (Animon Life).
     // AS "Navigator's Netherveil" Nov 16 - Dec 28 03:59 (Animon Life).
-    // AA refreshed with 4.7 -> runs to the version boundary (Dec 22 NA).
+    // AA refreshed with 4.8 -> runs to the version boundary (Feb 2 NA,
+    //   ESTIMATE — follows the hsr patch row).
     hsr_moc:    { ends: '2027-01-25', type: 'date',   label: 'Memory of Chaos' },
     hsr_pf:     { ends: '2027-01-11', type: 'date',   label: 'Pure Fiction' },
     hsr_as:     { ends: '2026-12-28', type: 'date',   label: 'Apocalyptic Shadow' },
-    hsr_aa:     { ends: '2026-12-22', type: 'date',   label: 'Anomaly Arbitration' },
+    hsr_aa:     { ends: '2027-02-02', type: 'date',   label: 'Anomaly Arbitration' },
 
-    // WW v3.8 (Nov 12 - Dec 21)
-    // ToA 28-day Monday cadence: Oct 12 / Nov 9 / Dec 7 / Jan 4 (DERIVED).
-    // WhiWa 28-day cadence: Sep 28 / Oct 26 / Nov 23 / Dec 21 (DERIVED).
-    // Endstate Matrix is patch-tied -> follows 3.8 to Dec 21.
+    // WW v4.0 (Dec 22 - Feb 1 2027)
+    // ToA 28-day Monday cadence: Nov 9 / Dec 7 / Jan 4 (DERIVED).
+    // WhiWa 28-day cadence: Nov 23 / Dec 21 / Jan 18 (DERIVED).
+    // Endstate Matrix "Nightmare's End" Main Phase opens Dec 29 04:00,
+    //   runs to the 4.1 update -> follows 4.0 to Feb 1 (Timesaver).
     ww_toa:     { ends: '2027-01-04', type: 'date',   label: 'Tower of Adversity (all zones incl. Hazard Zone)' },
-    ww_ww:      { ends: '2026-12-21', type: 'date',   label: 'Whimpering Wastes' },
-    ww_em:      { ends: '2026-12-21', type: 'patch',  label: 'Endstate Matrix (v3.8 phase)' },
+    ww_ww:      { ends: '2027-01-18', type: 'date',   label: 'Whimpering Wastes' },
+    ww_em:      { ends: '2027-02-01', type: 'patch',  label: 'Endstate Matrix (v4.0 phase)' },
     ww_tg:      { ends: 'weekly',     type: 'weekly', label: 'Fantasies of Thousand Gateways' },
 
-    // CZN — Season 5, Phase 3 live since Dec 2.
+    // CZN — Season 6 opens Dec 23. BoH/FSO S6 schedule not published yet
+    // (Inven roadmap names neither) — rows below are still the S5 windows.
     // BoH: NEW Basin "Dimensional Twilight" Dec 2 - Dec 27 18:00 UTC
     //   (26-day season, official notice) — CONFIRMED.
     // FSO: current season Nov 11 - Jan 3 2027 per Game8 — single source,
@@ -451,28 +556,31 @@ const CONFIG = {
   },
 
   events: [
-    // ── CZN ── Season 5, Phase 3 live Dec 2 (final S5 chapter).
-    // Dahlia is NOT seasonal — joins the Normal Combatant Rescue pool after.
-    { id: 'ev_czn_dahlia', game: 'czn', tier: 'standard', name: 'Dahlia & Edelyn Rate-Up (Phase 3)', ends: '2026-12-23', desc: 'New Justice Hunter — burst damage off allied Bind stacks (Blooming Energy -> Promise LUV), buffs Justice allies with Rendez-vous. Edelyn is her Partner. Dec 2 - Dec 23 before maintenance. Dahlia celebration event, Virtual Tactical Simulation and Core Break co-op beta run the same window', currency: { type: 'crystal', amount: 0, note: 'Joins the standard pool after Dec 23 — no seasonal pressure. Soft pity 58 / hard 70' } },
+    // ── CZN ── Season 6 opens Dec 23. Seasonal status of Ethea not stated
+    // (Inven names only Fascia, Feb 3, as seasonal). Banner end = next
+    // rate-up update Jan 13 (Inven roadmap).
+    { id: 'ev_czn_ethea', game: 'czn', tier: 'standard', name: 'Ethea & Tonia Rate-Up (S6 Update 1)', ends: '2027-01-13', desc: 'New 5★ Void Controller Ethea — card draw and healing when Status cards are generated or played. Tonia is the Partner. Dec 23 to the Jan 13 update (Ratiora & Felicity next). Sortie season "Beyond Singularity" (30 -> 40 stages) opens the same day', currency: { type: 'crystal', amount: 0, note: 'Seasonal status unconfirmed — re-check. Soft pity 58 / hard 70' } },
 
-    // ── WW ── v3.8 "Lilies in a Dying Dream", Nov 12 - Dec 21.
-    // Lahai-Roi Blocks (Nov 19 - Dec 3), Dreamfield Odyssey (Dec 3 - 21),
-    // Whither the Wind login (Dec 7 - 21) open later — check in-game.
-    { id: 'ev_ww_38',      game: 'ww',  tier: 'standard', claim: true, name: 'v3.8 Events — Unwritten Dreams / Bygone Dreams login', ends: '2026-12-21', desc: 'Second Coming of Solaris: Unwritten Dreams, Gifts of Bygone Dreams (7-day login), Gifts of Starpath, Tactical Hologram: Calamity Effigy. Later: Lahai-Roi Blocks Nov 19, Dreamfield Odyssey + Lollo Campaign Dec 3, Whither the Wind login Dec 7 - Dec 21 (Union Lv. 8)', currency: { type: 'astrite', amount: 0, note: 'Patch-length; 7-day login can be claimed on any 7 days before Dec 21' } },
+    // ── WW ── v4.0 "Embers of the Everbright", Dec 22 - Feb 1 2027.
+    // Event windows close Feb 1 03:59 / 11:59 UTC+8 = Jan 31 CT (Timesaver).
+    // Dream in the Shell (800 Astrite login) opens with Phase 2 Jan 14 —
+    // add on that pass.
+    { id: 'ev_ww_40comp', game: 'ww', tier: 'critical', name: 'v4.0 Update Compensation — 300 Astrite', ends: '2027-02-01', desc: 'Astrite x300 + Crystal Solvent x2 by mail for Rovers who unlocked mail before Dec 22 04:00 UTC+8. Claimable until the next version update (4.1, ~Feb 2 UTC+8)', currency: { type: 'astrite', amount: 300, note: 'Free 300 Astrite — claim from mail now' } },
+    { id: 'ev_ww_40mail', game: 'ww', tier: 'critical', name: 'Behold, New Federation\'s Tomorrow! — 10 Radiant Tide', ends: '2027-01-31', desc: 'Radiant Tide x10 + Crystal Solvent x10 by in-game mail (Union Lv. 2, mail unlocked). Available to Feb 1 03:59 UTC+8 = Jan 31 afternoon CT', currency: { type: 'astrite', amount: 0, pulls: 10, note: '10 free limited pulls — claim from mail' } },
+    { id: 'ev_ww_40login', game: 'ww', tier: 'critical', name: 'Gifts of Wilderness — 7-Day Login', ends: '2027-01-31', desc: 'Log in on any 7 days: Radiant Tide x5 + Lustrous Tide x5 (Union Lv. 8). Closes Feb 1 03:59 UTC+8 = Jan 31 afternoon CT', currency: { type: 'astrite', amount: 0, pulls: 5, extra: '+5 Lustrous Tide', note: 'Start by Jan 25 to finish all 7 days' } },
+    { id: 'ev_ww_40quest', game: 'ww', tier: 'standard', claim: true, name: 'New Federation: An Invitation — 300 Astrite', ends: '2027-01-31', desc: 'Clear the 4.0 Main Quest (Chapter V Act I) for 300 Astrite (Union Lv. 14). Closes Feb 1 11:59 UTC+8 = Jan 31 evening CT', currency: { type: 'astrite', amount: 300, note: 'Quest reward — clear the main story before 4.1' } },
+    { id: 'ev_ww_40', game: 'ww', tier: 'standard', claim: true, name: 'v4.0 Events — Square Up / Traces of the Past / Sync Simulation', ends: '2027-01-31', desc: 'Square Up: Game of Fate (limited rewards to Jan 31 CT, then permanent). Later: Traces of the Past Dec 31 - Jan 14, Bountiful Crescendo Jan 7 - 14, Sync Simulation Jan 14, Beyond the Waves: Sierra Buffalo Jan 21, Chord Cleansing Jan 25. Buffalo Gold Rush / New Fed Old Scars / Mechsuit Prime are permanent', currency: { type: 'astrite', amount: 0, note: 'Patch-length event Astrite — clear before Jan 31' } },
+    { id: 'ev_ww_40anna', game: 'ww', tier: 'standard', name: 'Anna Rate-Up (Phase 1) + Aemeath / Mornye Reruns', ends: '2027-01-13', desc: 'New 5★ Anna (Fusion, Rectifier) with Aemeath and Mornye reruns, to Jan 14 09:59 UTC+8 (Jan 13 evening CT). Phase 2: Lucielle (Spectro, Pistols) + Qingxiao / Denia from Jan 14. Cyberpunk collab rerun (Lucy, Rebecca) runs all of 4.0', currency: { type: 'astrite', amount: 0, note: 'Soft pity ~62, hard 80' } },
 
-    // v3.8 update compensation (Kuro notice via Buffget) — mail claim,
-    // valid until the next update (4.0, Dec 22) -> last day Dec 21.
-    { id: 'ev_ww_38comp', game: 'ww', tier: 'critical', name: 'v3.8 Update Compensation — 300 Astrite', ends: '2026-12-21', desc: 'Astrite x300 + Crystal Solvent x2 by mail for Rovers who unlocked mail before Nov 12 04:00 UTC+8. Claimable until the next update (4.0, Dec 22)', currency: { type: 'astrite', amount: 300, note: 'Free 300 Astrite — claim from mail before 4.0 lands' } },
-
-    // ── HSR ── v4.7 "Now, Lay Laughter to All Stars": NA Nov 10.
-    // Free claims all share one window, ending Dec 23 05:59 UTC+8 =
-    // Dec 22 21:59 UTC (HoYoverse Opening Gifts notice via Timesaver).
-    { id: 'ev_hsr_47free', game: 'hsr', tier: 'critical', name: 'v4.7 Free Limited 5★ — Acheron / Imbibitor Lunae / Jing Yuan', ends: '2026-12-22', desc: 'Log in to claim ONE free limited 5★ (Acheron, Dan Heng • Imbibitor Lunae, or Jing Yuan) + a free Affinitive Eidolon for the same three, a Golden Companion Spirit, and 20 Star Rail Special Passes', currency: { type: 'jade', amount: 0, pulls: 20, extra: '1 limited 5★', note: 'Closes Dec 23 05:59 UTC+8 (Dec 22 evening NA) — highest-value claim of the patch' } },
-
-    // v4.7 maintenance compensation (300 SJ, Trailblaze Lv. 4 before the
-    // Nov 11 06:00 UTC+8 maintenance) — claim before the end of 4.7
-    // (Dec 23 06:00 UTC+8 = Dec 22 16:00 CT). theclick.gg + Buffget agree.
-    { id: 'ev_hsr_47comp', game: 'hsr', tier: 'critical', name: 'v4.7 Maintenance Compensation — 300 Stellar Jade', ends: '2026-12-22', desc: 'Stellar Jade x300 by in-game mail for Trailblazers at Trailblaze Lv. 4 before the Nov 11 maintenance. Claimable until the end of Version 4.7 (Dec 23 06:00 UTC+8 = Dec 22 afternoon CT)', currency: { type: 'jade', amount: 300, note: 'Free 300 SJ — claim from mail before 4.8 lands' } },
+    // ── HSR ── v4.8 "Traveler from the Film Reel" (ZZZ collab), Dec 23 -
+    // ~Feb 2 (ESTIMATE). 4.8 maintenance compensation NOT announced yet —
+    // add on the next pass. Free Astra Yao: "From after the Version 4.8
+    // update until the end of Version 5.0" (HoYoverse via Timesaver);
+    // Gematsu's copy says "during Version 4.8" -> tracked to the EARLIER
+    // reading (4.8 end) so the row cannot under-warn.
+    { id: 'ev_hsr_48astra', game: 'hsr', tier: 'critical', claim: true, name: 'v4.8 Free 5★ — Astra Yao (ZZZ collab)', ends: '2027-02-02', desc: 'Log in after the 4.8 update to claim Astra Yao (Quantum, Harmony) + materials to Lv. 60. No code or selector needed. Official window "until the end of Version 5.0" (one copy says during 4.8) — no date printed', currency: { type: 'jade', amount: 0, extra: '1 limited 5★', note: 'Claim on first login of 4.8 — deadline tracked to 4.8 end (ESTIMATE)' } },
+    { id: 'ev_hsr_48', game: 'hsr', tier: 'standard', claim: true, name: 'v4.8 Events — Arcadia Symphony / Containment Starts With a Roll / Eous Check-In', ends: '2027-02-02', desc: 'Collab event "\'En-nah\' Arcadia Symphony!" (Sharkboo headwear), dice event "Containment Starts With a Roll", check-in for the free pet Eous. Per-event Jade and end dates not published yet', currency: { type: 'jade', amount: 0, note: 'Patch-length event Jade — dates ESTIMATED to 4.8 end' } },
+    { id: 'ev_hsr_48ellen', game: 'hsr', tier: 'standard', name: 'Ellen + Astra Yao Rate-Up, Robin / Aventurine Reruns', ends: '2027-02-02', desc: 'Ellen (Ice, Destruction) and Astra Yao run all of 4.8. Robin rerun Dec 23 - Jan 13, Aventurine rerun Jan 13 - ~Feb 1', currency: { type: 'jade', amount: 0, note: 'Soft pity ~74, hard 90' } },
 
     // ── ZZZ ── v3.4 "The Finality of the Day", Dec 2 - Jan 12 (CONFIRMED).
     { id: 'ev_zzz_34comp', game: 'zzz', tier: 'critical', name: 'v3.4 Server Update Compensation — 300 Polychrome', ends: '2027-01-12', desc: 'Polychrome x300 for Proxies at Inter-Knot Lv. 4 before Dec 2 06:00 UTC+8. Sent with the 3.4 update — claim before the end of Version 3.4 (Jan 13 06:00 UTC+8 = Jan 12 afternoon CT)', currency: { type: 'polychrome', amount: 300, note: 'Free 300 PC — claim now, it expires with 3.4' } },
