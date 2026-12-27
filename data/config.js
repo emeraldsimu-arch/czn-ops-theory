@@ -1,19 +1,52 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-12-25
-// Next review: 2026-12-27 (czn_boh — S6 Basin schedule still unpublished;
-//   Dimensional Twilight moves to a 2-week cadence in S6). Then
-//   2026-12-28 (hsr_as), 2026-12-31 (zzz_deadly DERIVED + ev_czn_road
-//   code expiry, single source), 2027-01-03 (czn_fso, Game8 only — FSO
-//   moves to a 4-week cadence in S6), 2027-01-04 (ww_toa, DERIVED),
-//   2027-01-08 (zzz_shiyu, DERIVED), 2027-01-11 (hsr_pf), 2027-01-12 (ZZZ
-//   3.4 end + Robin + 300 PC comp), 2027-01-13 (ev_ww_40anna +
-//   ev_czn_ethea + ev_czn_ny; WW Phase 2 Jan 14 — add Dream in the Shell
-//   800 Astrite login; CZN Latiora banner), 2027-01-18 (ww_ww, DERIVED),
-//   2027-01-25 (hsr_moc), 2027-01-30 (ev_hsr_48odyssey), 2027-01-31 (WW
-//   4.0 event rows + ev_hsr_48), 2027-02-01 (WW 4.0 end + ww_em +
-//   ev_ww_40comp), 2027-02-02 (HSR 4.8 end + hsr_aa + 4.8 rows, ESTIMATE
-//   — 5.0 still undated, re-check), 2027-03-17 (CZN S6 end).
+// Last verified: 2026-12-27
+// Next review: 2026-12-31 (zzz_deadly DERIVED + ev_czn_road code expiry,
+//   single source). Then 2027-01-03 (czn_fso, Game8 only — FSO moves to
+//   a 4-week cadence in S6), 2027-01-04 (ww_toa, DERIVED), 2027-01-08
+//   (zzz_shiyu, DERIVED), 2027-01-10 (czn_boh ESTIMATE — S6 Basin
+//   schedule unpublished; re-check sooner if a source appears),
+//   2027-01-11 (hsr_pf), 2027-01-12 (ZZZ 3.4 end + Robin + 300 PC comp),
+//   2027-01-13 (ev_ww_40anna + ev_czn_ethea + ev_czn_ny; WW Phase 2 Jan
+//   14 — add Dream in the Shell 800 Astrite login; CZN Latiora banner),
+//   2027-01-18 (ww_ww, DERIVED), 2027-01-22 (ev_hsr_48bug), 2027-01-25
+//   (hsr_moc), 2027-01-30 (ev_hsr_48odyssey), 2027-01-31 (HSR 4.8 end +
+//   hsr_aa + 4.8 rows; WW 4.0 event rows), 2027-02-01 (WW 4.0 end +
+//   ww_em + ev_ww_40comp), 2027-02-08 (hsr_as), 2027-03-17 (CZN S6 end).
+//
+// 2026-12-27 data pass (scheduled — czn_boh last day; stacked on the
+// unmerged 2026-12-25 pass. MERGE AFTER Dec 28 03:00 CT — hsr_as rolls
+// forward and the current AS phase stays open until Dec 28 04:00 server):
+//   - HSR patch: 2027-02-02 ESTIMATE -> 2027-01-31. 4.8 ends Feb 1 06:00
+//     UTC+8 = Jan 31 22:00 UTC (GachaFans 4.8 update notes, tooltip.gg
+//     agree). 5.0 date still unannounced.
+//   - hsr_aa: 2027-02-02 -> 2027-01-31 (follows the patch row).
+//   - hsr_as: 2026-12-28 -> 2027-02-08. New AS "Militant Celestial" Dec 28
+//     04:00 - Feb 8 03:59 server (GachaFans, tooltip.gg; Icy Veins
+//     confirms the old phase ends Dec 28).
+//   - hsr_pf (Jan 11) / hsr_moc (Jan 25) CONFIRMED — next phases start
+//     those days (GachaFans).
+//   - czn_boh: 2026-12-27 -> 2027-01-10 ESTIMATE. S5 Basin closes Dec 27
+//     18:00 UTC; no S6 Basin dates found (STOVE/czn.gg notices
+//     unreachable, Game8 pages stale). 2-week S6 cadence (GameMarket)
+//     applied from the Dec 27 boundary. Re-check.
+//   - ev_hsr_48astra / ev_hsr_48comp / ev_hsr_48ellen: 2027-02-02 ->
+//     2027-01-31 (4.8 end; Ellen/Astra Warp to Feb 1 03:59 UTC+8 per
+//     tooltip.gg). Astra Yao stays tracked to 4.8 end — ESTIMATE (official
+//     window "until the end of Version 5.0", undated).
+//   - ADDED (Ledger fields filled):
+//     ev_hsr_48bug (critical, amount 300) — second 4.8 mail, bug
+//       compensation 300 SJ, expires Jan 22 23:59 UTC+8 = Jan 22 09:59 CT
+//       (GachaFans, tooltip.gg; UTC+8 inferred by GachaFans).
+//   - NOT CHANGED: czn_fso Jan 3 (Game8 only; S6 FSO dates not found),
+//     ev_hsr_48odyssey Jan 30 (Jan 31 03:59 server re-confirmed;
+//     GachaFans says 02:59 Europe server), ev_czn_road Dec 31 (ESTIMATE).
+//   Confirmed unchanged / not re-sourced: CZN/WW/ZZZ patch rows, WW
+//   cycles + events, zzz_shiyu/deadly, ZZZ + CZN events, pulls/
+//   weeklyYields/resetTimes.
+// Sources (2026-12-27): GachaFans (HSR 4.8 update notes, compensation +
+//   deadlines), tooltip.gg (HSR 4.8 dates), Icy Veins (Apocalyptic
+//   Shadow), GameMarket (CZN S6 cadence).
 //
 // 2026-12-25 data pass (scheduled — zzz_shiyu reset day):
 //   - zzz_shiyu: 2026-12-25 -> 2027-01-08. Icy Veins (updated Dec 11):
@@ -515,7 +548,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-12-25',
+  lastVerified: '2026-12-27',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -537,10 +570,11 @@ const CONFIG = {
     // -> Feb 1 Americas (Timesaver, u7buy).
     { game: 'ww',  version: '4.0', label: 'VER 4.0 — EMBERS OF THE EVERBRIGHT', ends: '2027-02-01', resetDay: 1 },
     // HSR 4.8 "Traveler from the Film Reel" (ZZZ collab) — live Dec 23
-    // UTC+8 (4.7 ended 06:00 UTC+8 = Dec 22 16:00 CT). End ESTIMATE: 5.0
-    // undated; 6-week Wednesday cadence -> Feb 3 06:00 UTC+8 = Feb 2 CT.
-    // Topuplist / Siliconera print Phase 2 to Feb 1, Dot Esports Feb 3.
-    { game: 'hsr', version: '4.8', label: 'VER 4.8 — TRAVELER FROM THE FILM REEL', ends: '2027-02-02', resetDay: 1 },
+    // UTC+8 (4.7 ended 06:00 UTC+8 = Dec 22 16:00 CT). Ends Feb 1 06:00
+    // UTC+8 = Jan 31 22:00 UTC = Jan 31 16:00 CT (GachaFans 4.8 update
+    // notes, tooltip.gg; matches Topuplist / Siliconera Phase 2 to Feb 1).
+    // 5.0 date itself still unannounced.
+    { game: 'hsr', version: '4.8', label: 'VER 4.8 — TRAVELER FROM THE FILM REEL', ends: '2027-01-31', resetDay: 1 },
     // ZZZ 3.4 "The Finality of the Day" — live Dec 2 06:00 UTC+8 (Dec 1
     // evening Americas). Phase 1 Sunbringer + Robin to Jan 12 14:59 server;
     // Kafka + Alice from Jan 1. Ends 2027/01/13 06:00 UTC+8 = Jan 12
@@ -554,13 +588,17 @@ const CONFIG = {
     // MoC "Echo of Darkness" Dec 14 04:00 - Jan 25 2027 03:59 server
     //   (theclick.gg, Timesaver) — CONFIRMED.
     // PF "Fiction Made Truth" Nov 30 04:00 - Jan 11 2027 03:59 (Animon Life).
-    // AS "Navigator's Netherveil" Nov 16 - Dec 28 03:59 (Animon Life).
-    // AA refreshed with 4.8 -> runs to the version boundary (Feb 2 NA,
-    //   ESTIMATE — follows the hsr patch row).
+    // Next: PF "Painted Mortal Realm" Jan 11 - Feb 22, MoC "Lotus of
+    //   Afterlife" Jan 25 - Mar 8 (GachaFans, tooltip.gg).
+    // AS "Militant Celestial" Dec 28 04:00 - Feb 8 2027 03:59 server
+    //   (GachaFans, tooltip.gg) — rolled from "Navigator's Netherveil"
+    //   (to Dec 28 03:59).
+    // AA refreshed with 4.8 -> runs to the version boundary (Jan 31 NA —
+    //   follows the hsr patch row).
     hsr_moc:    { ends: '2027-01-25', type: 'date',   label: 'Memory of Chaos' },
     hsr_pf:     { ends: '2027-01-11', type: 'date',   label: 'Pure Fiction' },
-    hsr_as:     { ends: '2026-12-28', type: 'date',   label: 'Apocalyptic Shadow' },
-    hsr_aa:     { ends: '2027-02-02', type: 'date',   label: 'Anomaly Arbitration' },
+    hsr_as:     { ends: '2027-02-08', type: 'date',   label: 'Apocalyptic Shadow' },
+    hsr_aa:     { ends: '2027-01-31', type: 'date',   label: 'Anomaly Arbitration' },
 
     // WW v4.0 (Dec 22 - Feb 1 2027)
     // ToA 28-day Monday cadence: Nov 9 / Dec 7 / Jan 4 (DERIVED).
@@ -572,14 +610,15 @@ const CONFIG = {
     ww_em:      { ends: '2027-02-01', type: 'patch',  label: 'Endstate Matrix (v4.0 phase)' },
     ww_tg:      { ends: 'weekly',     type: 'weekly', label: 'Fantasies of Thousand Gateways' },
 
-    // CZN — Season 6 opens Dec 23. BoH/FSO S6 schedule not published yet
-    // — rows below are still the S5 windows. S6 cadence: Dimensional
+    // CZN — Season 6 opens Dec 23. BoH/FSO S6 schedule not published
+    // (official notices JS-only / unreachable). S6 cadence: Dimensional
     // Twilight 3 -> 2 weeks, FSO 6 -> 4 weeks (GameMarket, EnjoyGM).
-    // BoH: NEW Basin "Dimensional Twilight" Dec 2 - Dec 27 18:00 UTC
-    //   (26-day season, official notice) — CONFIRMED.
+    // BoH: S5 Basin "Dimensional Twilight" Dec 2 - Dec 27 18:00 UTC
+    //   (official notice) closed. Next window ESTIMATE: 2-week cadence
+    //   from the Dec 27 18:00 UTC boundary -> Jan 10 2027. Re-check.
     // FSO: current season Nov 11 - Jan 3 2027 per Game8 — single source,
     //   re-verify ~Dec 23.
-    czn_boh:    { ends: '2026-12-27', type: 'date',   label: 'Basin of Hyperspace' },
+    czn_boh:    { ends: '2027-01-10', type: 'date',   label: 'Basin of Hyperspace' },
     czn_fso:    { ends: '2027-01-03', type: 'date',   label: 'Full-Scale Offensive' },
     czn_sortie: { ends: 'weekly',     type: 'weekly', label: 'Sortie Mode run' },
 
@@ -617,16 +656,20 @@ const CONFIG = {
     { id: 'ev_ww_40anna', game: 'ww', tier: 'standard', name: 'Anna Rate-Up (Phase 1) + Aemeath / Mornye Reruns', ends: '2027-01-13', desc: 'New 5★ Anna (Fusion, Rectifier) with Aemeath and Mornye reruns, to Jan 14 09:59 UTC+8 (Jan 13 evening CT). Phase 2: Lucielle (Spectro, Pistols) + Qingxiao / Denia from Jan 14. Cyberpunk collab rerun (Lucy, Rebecca) runs all of 4.0', currency: { type: 'astrite', amount: 0, note: 'Soft pity ~62, hard 80' } },
 
     // ── HSR ── v4.8 "Traveler from the Film Reel" (ZZZ collab), Dec 23 -
-    // ~Feb 2 (ESTIMATE). Collab + dice events close Feb 1 03:59 UTC+8 =
+    // Jan 31 NA (Feb 1 06:00 UTC+8). Collab + dice events close Feb 1 03:59 UTC+8 =
     // Jan 31 CT (The Click, Buffget). Free Astra Yao: "From after the Version 4.8
     // update until the end of Version 5.0" (HoYoverse via Timesaver);
     // Gematsu's copy says "during Version 4.8" -> tracked to the EARLIER
     // reading (4.8 end) so the row cannot under-warn.
-    { id: 'ev_hsr_48astra', game: 'hsr', tier: 'critical', claim: true, name: 'v4.8 Free 5★ — Astra Yao (ZZZ collab)', ends: '2027-02-02', desc: 'Log in after the 4.8 update to claim Astra Yao (Quantum, Harmony) + materials to Lv. 60. No code or selector needed. Official window "until the end of Version 5.0" (one copy says during 4.8) — no date printed', currency: { type: 'jade', amount: 0, extra: '1 limited 5★', note: 'Claim on first login of 4.8 — deadline tracked to 4.8 end (ESTIMATE)' } },
-    { id: 'ev_hsr_48comp', game: 'hsr', tier: 'critical', name: 'v4.8 Update Compensation — 300 Stellar Jade', ends: '2027-02-02', desc: 'Stellar Jade x300 by mail for Trailblazers at TB Lv. 4 before the Dec 23 06:00 UTC+8 maintenance. Collect before Version 4.8 ends (5.0 date not announced)', currency: { type: 'jade', amount: 300, note: 'Free 300 SJ — claim from mail now (deadline ESTIMATE)' } },
+    { id: 'ev_hsr_48astra', game: 'hsr', tier: 'critical', claim: true, name: 'v4.8 Free 5★ — Astra Yao (ZZZ collab)', ends: '2027-01-31', desc: 'Log in after the 4.8 update to claim Astra Yao (Quantum, Harmony) + materials to Lv. 60. No code or selector needed. Official window "until the end of Version 5.0" (one copy says during 4.8) — no date printed', currency: { type: 'jade', amount: 0, extra: '1 limited 5★', note: 'Claim on first login of 4.8 — deadline tracked to 4.8 end (ESTIMATE)' } },
+    { id: 'ev_hsr_48comp', game: 'hsr', tier: 'critical', name: 'v4.8 Update Compensation — 300 Stellar Jade', ends: '2027-01-31', desc: 'Stellar Jade x300 by mail for Trailblazers at TB Lv. 4 before the Dec 23 06:00 UTC+8 maintenance. Collect before Version 4.8 ends (Jan 31 22:00 UTC = Jan 31 afternoon CT)', currency: { type: 'jade', amount: 300, note: 'Free 300 SJ — claim from mail now' } },
+    // Second 4.8 mail — bug compensation, separate from the maintenance
+    // comp; deadline Jan 22 23:59 UTC+8 = Jan 22 09:59 CT (GachaFans,
+    // tooltip.gg; timezone inferred UTC+8 by GachaFans).
+    { id: 'ev_hsr_48bug', game: 'hsr', tier: 'critical', name: 'v4.8 Bug Compensation — 300 Stellar Jade', ends: '2027-01-22', desc: 'Second 4.8 compensation mail: Stellar Jade x300. Expires Jan 22 23:59 UTC+8 = Jan 22 morning CT — earlier than the maintenance comp', currency: { type: 'jade', amount: 300, note: 'Free 300 SJ — claim from mail now, expires Jan 22' } },
     { id: 'ev_hsr_48odyssey', game: 'hsr', tier: 'critical', name: 'Gift of Odyssey — 10 Special Passes + Eous', ends: '2027-01-30', desc: 'Log in on 7 days for 10 Star Rail Special Passes and the pet Eous. Closes Jan 31 03:59 server time (America server = early Jan 31 CT) — treat Jan 30 as the last day', currency: { type: 'jade', amount: 0, pulls: 10, extra: 'Eous pet', note: 'Start by Jan 24 to finish all 7 days' } },
     { id: 'ev_hsr_48', game: 'hsr', tier: 'standard', claim: true, name: 'v4.8 Events — Arcadia Symphony / Containment Starts With a Roll', ends: '2027-01-31', desc: 'Collab event "\'En-nah\' Arcadia Symphony!" (1,360 Jade, 1,000 of it limited; Awesome Jawsome headwear) to Feb 1 03:59 UTC+8. Dice event "Containment Starts With a Roll" (500 Jade) Jan 13 12:00 server - Feb 1 03:59 UTC+8. Planar Fissure Jan 4 - 18. Ready to Move Out from Jan 20', currency: { type: 'jade', amount: 1860, note: 'Event Jade — clear both before Jan 31 afternoon CT' } },
-    { id: 'ev_hsr_48ellen', game: 'hsr', tier: 'standard', name: 'Ellen + Astra Yao Rate-Up, Robin / Aventurine Reruns', ends: '2027-02-02', desc: 'Ellen (Ice, Destruction) and Astra Yao run all of 4.8. Robin rerun Dec 23 - Jan 13, Aventurine rerun Jan 13 - ~Feb 1', currency: { type: 'jade', amount: 0, note: 'Soft pity ~74, hard 90' } },
+    { id: 'ev_hsr_48ellen', game: 'hsr', tier: 'standard', name: 'Ellen + Astra Yao Rate-Up, Robin / Aventurine Reruns', ends: '2027-01-31', desc: 'Ellen (Ice, Destruction) and Astra Yao run all of 4.8, to Feb 1 03:59 UTC+8 (Jan 31 CT). Robin rerun Dec 23 - Jan 13 11:59 server, Aventurine rerun Jan 13 - Feb 1 03:59 UTC+8', currency: { type: 'jade', amount: 0, note: 'Soft pity ~74, hard 90' } },
 
     // ── ZZZ ── v3.4 "The Finality of the Day", Dec 2 - Jan 12 (CONFIRMED).
     { id: 'ev_zzz_34comp', game: 'zzz', tier: 'critical', name: 'v3.4 Server Update Compensation — 300 Polychrome', ends: '2027-01-12', desc: 'Polychrome x300 for Proxies at Inter-Knot Lv. 4 before Dec 2 06:00 UTC+8. Sent with the 3.4 update — claim before the end of Version 3.4 (Jan 13 06:00 UTC+8 = Jan 12 afternoon CT)', currency: { type: 'polychrome', amount: 300, note: 'Free 300 PC — claim now, it expires with 3.4' } },
