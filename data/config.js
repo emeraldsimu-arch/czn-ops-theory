@@ -1,20 +1,46 @@
 // NEXUS v5.26 — CONFIG
 // ── THIS IS THE ONLY FILE THAT NEEDS UPDATING ON PATCH DAY ──
-// Last verified: 2026-12-31
-// Next review: 2027-01-01 (ZZZ code WITHCECILIA + Issue Fix comp expire
-//   Jan 1 15:59 UTC). Then 2027-01-03 (czn_fso — S6 FSO dates still
-//   unpublished), 2027-01-04 (ww_toa, DERIVED), 2027-01-08 (zzz_shiyu,
-//   DERIVED), 2027-01-10 (czn_boh ESTIMATE — S6 Basin schedule
-//   unpublished; re-check sooner if a source appears), 2027-01-11
-//   (hsr_pf + ev_zzz_34surprise), 2027-01-12 (ZZZ 3.4 end -> 3.5 "In Our
-//   Times" Jan 13 + Robin + 300 PC comp),
+// Last verified: 2027-01-01
+// Next review: 2027-01-03 (czn_fso — S5 FSO closes Jan 3 18:00 UTC; S6
+//   FSO dates still unpublished). Then 2027-01-04 (ww_toa, DERIVED),
+//   2027-01-08 (zzz_shiyu, DERIVED), 2027-01-10 (czn_boh ESTIMATE — S6
+//   Basin schedule unpublished; re-check sooner if a source appears),
+//   2027-01-11 (hsr_pf + ev_zzz_34surprise), 2027-01-12 (ZZZ 3.4 end ->
+//   3.5 "In Our Times" Jan 13 + Robin + 300 PC comp; add 3.5 login sets),
 //   2027-01-13 (ev_ww_40anna + ev_czn_ethea + ev_czn_ny; WW Phase 2 Jan
 //   14 — add Dream in the Shell 800 Astrite login; CZN Latiora banner),
 //   2027-01-14 (zzz_deadly, DERIVED), 2027-01-18 (ww_ww, DERIVED),
-//   2027-01-22 (ev_hsr_48bug), 2027-01-25
-//   (hsr_moc), 2027-01-30 (ev_hsr_48odyssey), 2027-01-31 (HSR 4.8 end +
-//   hsr_aa + 4.8 rows; WW 4.0 event rows), 2027-02-01 (WW 4.0 end +
-//   ww_em + ev_ww_40comp), 2027-02-08 (hsr_as), 2027-03-17 (CZN S6 end).
+//   2027-01-22 (ev_hsr_48bug; HSR 5.0 livestream ~Jan 20-24 ESTIMATE —
+//   add its 3 x 100 SJ codes), 2027-01-25 (hsr_moc), 2027-01-30
+//   (ev_hsr_48odyssey), 2027-01-31 (HSR 4.8 end + hsr_aa + 4.8 rows; WW
+//   4.0 event rows), 2027-02-01 (WW 4.0 end + ww_em + ev_ww_40comp),
+//   2027-02-08 (hsr_as), 2027-03-17 (CZN S6 end).
+//
+// 2027-01-01 data pass (scheduled — ZZZ code + Issue Fix comp expiry;
+// stacked on the unmerged 2026-12-31 pass. MERGE AFTER Jan 1 10:00 CT —
+// WITHCECILIA and the Issue Fix comp stay claimable until 09:59 CT and
+// their rows must stay up until then):
+//   - REMOVED: ev_zzz_35code (WITHCECILIA, expires Jan 1 23:59 UTC+8 =
+//     09:59 CT) and ev_zzz_34fix (Issue Fix comp, same deadline) — both
+//     close today.
+//   - CONFIRMED: czn_fso Jan 3 — S5 FSO "until 3 January 2027 at 18:00
+//     UTC" (The Click). HSR 4.8 ends Jan 31 22:00 UTC (allthings.how,
+//     updated Dec 27); 5.0 still unannounced (The Click) — allthings.how
+//     ESTIMATES 5.0 Feb 1 and its livestream Jan 20-24. WW 4.0 banners
+//     end Feb 1 11:59 server; 4.1 undated (allthings.how, updated Dec 29).
+//   - NOT FOUND: S6 Basin / FSO schedule (The Click, Inven Global 30406,
+//     no source prints it) — czn_boh stays ESTIMATE. No new CZN codes
+//     (Prydwen, updated Dec 22, lists ROAD2027MAP as expired, no active
+//     codes). No 4.0 ToA / Whimpering Wastes dates found — ww_toa/ww_ww
+//     stay DERIVED. ZZZ 3.4 launch codes on genshin-builds carry no expiry
+//     and are from Dec 2 — not added.
+//   Confirmed unchanged / not re-sourced: all four patch rows, hsr cycles,
+//   ww_em, zzz_shiyu/deadly, all CZN/WW/HSR events, remaining ZZZ events,
+//   pulls/weeklyYields/resetTimes.
+// Sources (2027-01-01): The Click (CZN FSO S5, HSR 5.0 TBA), allthings.how
+//   (HSR 5.0 estimate + 4.8 end, WW 4.0 dates), Prydwen (CZN codes),
+//   Inven Global 30406 (CZN S6 events), genshin-builds (ZZZ codes,
+//   WW Endstate Matrix), GameMarket (WW ToA 3.0 window).
 //
 // 2026-12-31 data pass (scheduled — zzz_deadly last day + ev_czn_road
 // expiry. MERGE AFTER Dec 31 09:00 CT — ROAD2027MAP stays redeemable
@@ -601,7 +627,7 @@
 
 const CONFIG = {
   version: '5.26',
-  lastVerified: '2026-12-31',
+  lastVerified: '2027-01-01',
 
   resetTimes: {
     hsr: { dailyUTC: 10, weeklyDay: 1, weeklyUTC: 10 },
@@ -725,12 +751,6 @@ const CONFIG = {
     { id: 'ev_zzz_34comp', game: 'zzz', tier: 'critical', name: 'v3.4 Server Update Compensation — 300 Polychrome', ends: '2027-01-12', desc: 'Polychrome x300 for Proxies at Inter-Knot Lv. 4 before Dec 2 06:00 UTC+8. Sent with the 3.4 update — claim before the end of Version 3.4 (Jan 13 06:00 UTC+8 = Jan 12 afternoon CT)', currency: { type: 'polychrome', amount: 300, note: 'Free 300 PC — claim now, it expires with 3.4' } },
     // v3.4 "The Finality of the Day" (Dec 2). HSR collab: free Robin.
     { id: 'ev_zzz_34robin', game: 'zzz', tier: 'critical', name: 'v3.4 Free S-Rank — Robin (HSR collab)', ends: '2027-01-12', desc: 'Log in during the 3.4 event period to claim the limited S-Rank Agent Robin (Ether / Defense) with her level-up materials and a Drive Disc set. 3.5 overview lists her again ("log in during 3.5, last chance"; one source says free to Feb 24) — tracked to her 3.4 channel close, Jan 12 14:59 server, so the row cannot under-warn', currency: { type: 'polychrome', amount: 0, extra: '1 limited S-Rank', note: 'Free limited Agent — claim on the first login of 3.4, do not wait for the deadline' }, claim: true },
-    // 3.5 livestream code (Dec 30 Special Program). Expiry Jan 1 23:59
-    // UTC+8 = 15:59 UTC = 09:59 CT (Timesaver, GachaFans) — CONFIRMED.
-    { id: 'ev_zzz_35code', game: 'zzz', tier: 'critical', name: 'Code WITHCECILIA — 300 Polychrome', ends: '2027-01-01', desc: 'Version 3.5 livestream code: redeem WITHCECILIA in game (Menu > More > Redemption Code) or at zenless.hoyoverse.com/redemption for 300 Polychrome, 30,000 Denny, 2 Senior Investigator Logs and 3 W-Engine Energy Modules. Expires Jan 1 23:59 UTC+8 = Jan 1 09:59 CT', currency: { type: 'polychrome', amount: 300, note: 'Free 300 PC — redeem before Jan 1 morning CT' } },
-    // Issue Fix Compensation — single source (Timesaver quoting HoYoLAB
-    // notice 47627486): claim before Jan 1 23:59 UTC+8 = 09:59 CT.
-    { id: 'ev_zzz_34fix', game: 'zzz', tier: 'critical', name: 'v3.4 Issue Fix Compensation — 300 Polychrome', ends: '2027-01-01', desc: 'Polychrome x300 by mail for Proxies at Inter-Knot Lv. 4 before Dec 2 06:00 UTC+8. Claim before Jan 1 23:59 UTC+8 = Jan 1 09:59 CT — separate from the 3.4 server update compensation', currency: { type: 'polychrome', amount: 300, note: 'Free 300 PC — claim from mail before Jan 1 morning CT' } },
     // "Surprises Are on the Way" — opens Jan 1 10:00 server, closes Jan 12
     // 03:59 server (America = ~02:59 CT) -> last full day Jan 11.
     { id: 'ev_zzz_34surprise', game: 'zzz', tier: 'critical', name: 'Surprises Are on the Way — 1,600 Polychrome Login', ends: '2027-01-11', desc: 'New 7-day login event, opens Jan 1 10:00 server time: 1,600 Polychrome over 7 login days. Closes Jan 12 03:59 server (early Jan 12 CT) — treat Jan 11 as the last day', currency: { type: 'polychrome', amount: 1600, note: 'Start by Jan 5 to finish all 7 days' } },
